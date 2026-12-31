@@ -3,7 +3,7 @@
 Model Forda Focusa II (DA3, przed liftem), pięciodrzwiowy hatchback, kierownica po lewej.
 Wzorzec: niebieski egzemplarz z czterech zdjęć z Wikimedia Commons. Tablice WE 5082F.
 
-Podgląd w przeglądarce: `docs/index.html` (GitHub Pages z katalogu `docs/`). Model: `docs/focus.glb`.
+Podgląd w przeglądarce: https://cichockimc.github.io/focus-mk2/ (źródło strony: `docs/index.html`). Model: `docs/focus.glb`.
 
 ![Zdjęcie i render z tej samej kamery, przód](docs/compare_front.jpg)
 ![Zdjęcie i render z tej samej kamery, tył](docs/compare_rear.jpg)
@@ -118,6 +118,12 @@ python -m pip install numpy scipy pillow opencv-python-headless shapely mapbox-e
 python -m pip install -e ../car-model-toolkit
 python generator/build.py out/focus.glb
 cmt optimize out/focus.glb -o docs/focus.glb
+```
+
+Publikacja: GitHub Pages serwuje gałąź `gh-pages`, która jest kopią katalogu `docs/`. Po zmianie w `docs/`:
+
+```sh
+git subtree push --prefix docs origin gh-pages
 ```
 
 Kroki pomiarowe (`tools/`) wymagają zdjęć A–D w `local/photos/` jako `blau_front.png`, `blau_front1.png`, `blau_rear.png`, `blau_rear1.png` oraz masek `*_mask.png` (białe auto na czarnym tle).

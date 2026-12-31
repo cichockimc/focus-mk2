@@ -35,7 +35,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
-const renderer = new THREE.WebGLRenderer({ antialias: true })
+const msg = document.getElementById('msg')
+let renderer
+try { renderer = new THREE.WebGLRenderer({ antialias: true }) }
+catch (e) { msg.textContent = 'Ta przeglądarka nie udostępnia WebGL, więc modelu nie da się wyświetlić.'; throw e }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
 renderer.toneMapping = THREE.ACESFilmicToneMapping
 renderer.toneMappingExposure = 1.05
@@ -70,8 +73,8 @@ show('front')
 
 new GLTFLoader().load('focus.glb', gltf => {
   scene.add(gltf.scene)
-  document.getElementById('msg').remove()
-}, undefined, () => { document.getElementById('msg').textContent = 'Nie udało się wczytać modelu.' })
+  msg.remove()
+}, undefined, () => { msg.textContent = 'Nie udało się wczytać modelu.' })
 
 function resize() {
   const w = innerWidth, h = innerHeight
