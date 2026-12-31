@@ -1,16 +1,22 @@
 """Części dokładane do poszycia: koła, lusterka, klamki, wycieraczki, znaczki, tablice, wnętrze."""
 import mapbox_earcut as earcut
+import json
+
+from pathlib import Path
+
 import numpy as np
 import shapely
 from shapely.geometry import Polygon
 
 from glb import revolve, vertex_normals, orient_outward
 
-AXLE_X, AXLE_Y = 1.320, 0.299           # wysokość osi z pomiaru na zdjęciach
+AXLE_X, AXLE_Y = 1.320, 0.300           # oś nad jezdnią: promień obciążonej opony 205/55 R16
 TRACK_F, TRACK_R = 1.535, 1.531
-TYRE_OD, TYRE_W, RIM_D = 0.632, 0.205, 0.4064   # 205/55 R16 (średnica kołpaka 439 mm zmierzona na zdjęciach)
-COVER_R = 0.2195
-PLATE_TEXT = "WE 5082F"
+# Opony 205/55 R16. Rozmiar z pomiaru: kołpak wzorca ma na zdjęciu 445,5 ± 3 mm (reference/wheel_size.json),
+# kołnierz obręczy 16" ma około 441 mm, a 15" około 416 mm.
+TYRE_OD, TYRE_W, RIM_D = 0.632, 0.205, 0.4064
+COVER_R = 0.2205
+PLATE_TEXT = json.loads((Path(__file__).resolve().parent.parent / "reference" / "variant.json").read_text())["plate_text"]     # tablice ustalone z użytkownikiem
 
 
 # ---------- bryły pomocnicze
@@ -146,15 +152,14 @@ def arch_liner(sc, M, skin, poly, side, node):
 
 # ---------- koła
 def cover(center, s):
-    """Kołpak 16": tarcza z pięcioma dużymi oknami i pięcioma szczelinami, pośrodku zaślepka."""
-    nr, nt = 16, 180
-    r = np.linspace(0.036, COVER_R, nr); th = np.linspace(0, 2 * np.pi, nt + 1)
+    """Kołpak 16" wzorca: pięć szerokich ramion, między nimi pięć dużych okien, pośrodku piasta z pięcioma nakrętkami."""
+    nr, nt = 18, 180
+    r = np.linspace(0.030, COVER_R, nr); th = np.linspace(0, 2 * np.pi, nt + 1)
     RR, TT = np.meshgrid(r, th, indexing="ij")
-    face = 0.1065 + 0.006 * (RR / COVER_R) ** 2 - 0.012 * np.exp(-((RR - 0.075) / 0.03) ** 2)
-    big = np.radians(9 + (RR - 0.085) / 0.105 * 8)
-    d_big = np.abs((np.degrees(TT) - 90) % 72 - 36)          # odległość kątowa od osi okna
-    d_slit = np.abs((np.degrees(TT) - 90 + 36) % 72 - 36)
-    win = ((d_big < np.degrees(big)) & (RR > 0.088) & (RR < 0.192)) | ((d_slit < 2.6) & (RR > 0.118) & (RR < 0.192))
+    face = 0.098 + 0.014 * (RR / COVER_R) ** 2 - 0.010 * np.exp(-((RR - 0.070) / 0.03) ** 2)
+    d_win = np.abs((np.degrees(TT) - 90 + 36) % 72 - 36)      # odległość kątowa od osi okna (okna między ramionami)
+    half = 15.0 + 7.0 * (RR - 0.085) / 0.11                  # okno poszerza się ku obrzeżu
+    win = (d_win < half) & (RR > 0.086) & (RR < 0.196)
     out = {"cover": [[], []], "dark": [[], []]}
     for i in range(nr - 1):
         for j in range(nt):
@@ -162,7 +167,7 @@ def cover(center, s):
             key = "dark" if cm else "cover"
             q = []
             for (a, b) in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
-                z = face[a, b] - (0.016 if cm else 0.0)
+                z = face[a, b] - (0.022 if cm else 0.0)
                 q.append([center[0] + RR[a, b] * np.cos(TT[a, b]), center[1] + RR[a, b] * np.sin(TT[a, b]), center[2] + s * z])
             P, T = out[key]
             k = len(P); P += q
@@ -189,12 +194,15 @@ def wheels(sc, M):
         sc.add(name, M["dark"], P, vertex_normals(P, T), T)
         parts = cover(c, s)
         sc.add(name, M["cover"], *parts["cover"]); sc.add(name, M["dark"], *parts["dark"])
-        cap = [(0.0, s * 0.1085), (0.030, s * 0.1085), (0.030, s * 0.100), (0.0, s * 0.100)]
-        P, T = revolve(cap, 32, c); T = orient_outward(P, T, c + [0, 0, s * 0.104])
-        sc.add(name, M["capblue"], P, vertex_normals(P, T), T)
-        ring = [(0.030, s * 0.1075), (0.038, s * 0.1065), (0.038, s * 0.095), (0.030, s * 0.095)]
-        P, T = revolve(ring, 32, c); T = orient_outward(P, T, c + [0, 0, s * 0.10])
+        cap = [(0.0, s * 0.104), (0.026, s * 0.104), (0.032, s * 0.098), (0.032, s * 0.090), (0.0, s * 0.090)]
+        P, T = revolve(cap, 32, c); T = orient_outward(P, T, c + [0, 0, s * 0.097])
         sc.add(name, M["cover"], P, vertex_normals(P, T), T)
+        for k in range(5):                                   # atrapy nakrętek wokół piasty
+            a = np.radians(90 + 72 * k)
+            cn = c + [0.050 * np.cos(a), 0.050 * np.sin(a), 0.0]
+            nut = [(0.0, s * 0.106), (0.009, s * 0.106), (0.011, s * 0.096), (0.0, s * 0.096)]
+            P, T = revolve(nut, 10, cn); T = orient_outward(P, T, cn + [0, 0, s * 0.10])
+            sc.add(name, M["cover"], P, vertex_normals(P, T), T)
 
 
 # ---------- nadwozie: części dokładane
@@ -211,85 +219,126 @@ def ribbon(points, width_dir, width):
     return P, vertex_normals(P, T), T
 
 
+def yz_polygon(skin, poly, n=160):
+    """Obrys obszaru (x, v) w widoku z przodu/tyłu: wielokąt (z, y) obu połówek auta."""
+    c = np.asarray(shapely.segmentize(poly.exterior, 0.01).coords)
+    S = skin.body.point(c[:, 0], np.clip(c[:, 1], 0, 5))
+    half = Polygon(np.stack([np.maximum(S[:, 2], 0.0), S[:, 1]], 1)).buffer(0)
+    return shapely.unary_union([half, shapely.affinity.scale(half, -1, 1, origin=(0, 0))]).buffer(0.001)
+
+
 def exterior(sc, M, skin, lm, R):
     body = skin.body
-    surf = lambda x, v, side=1.0, off=0.0: body.point(np.array(x, float), np.array(v, float), side) + off * body.normal(np.array(x, float), np.array(v, float), side)
+    A_ = lambda v: np.array(v, float)
+    surf = lambda x, v, side=1.0, off=0.0: body.point(A_(x), A_(v), side) + off * body.normal(A_(x), A_(v), side)
+    gf = R["glass_front_door"]; gb = gf.bounds
+    # przedni dolny narożnik szyby drzwi przednich: tam stoi lusterko
+    corner = max(np.asarray(gf.exterior.coords), key=lambda p: p[0] + 0.3 * p[1])
+    cp = body.point(A_(corner[0]), A_(corner[1]))
     for s, tag in ((1.0, "R"), (-1.0, "L")):
         mir = s < 0
-        # lusterko: szerokość z lusterkami 1991 mm wg dokumentacji, stąd skrajny punkt z = 0.9955
-        c = np.array([lm["sail_tip"][0] - 0.185, lm["sail_tip"][1] + 0.10, 0.8955])
-        add(sc, f"Mirror.{tag}", M["paint"], ellipsoid(c, (0.075, 0.06, 0.10)), mir)
-        add(sc, f"Mirror.{tag}", M["trim"], cuboid(c + [0.0, -0.06, -0.075], (0.07, 0.035, 0.09)), mir)
-        add(sc, f"Mirror.{tag}", M["mirror"], extrude(oval(0.17, 0.095), c + [-0.07, 0, 0.005], (0, 0, 1), (0, 1, 0), (-1, 0, 0), 0.004), mir)
-        # klamki
-        for n in ("handle_front", "handle_rear"):
+        # lusterko: szerokość z lusterkami 1995 mm wg ADAC, stąd skrajny punkt z = 0,9975
+        c = np.array([cp[0] - 0.02, cp[1] + 0.075, 0.9975 - 0.105])
+        add(sc, f"Mirror.{tag}", M["paint"], ellipsoid(c, (0.085, 0.065, 0.105)), mir)
+        add(sc, f"Mirror.{tag}", M["trim"], cuboid(c + [0.02, -0.062, -0.085], (0.10, 0.03, 0.10)), mir)
+        foot = np.array([cp[0] - 0.035, cp[1] + 0.02, cp[2] + 0.005])          # stopa lusterka w narożniku szyby
+        add(sc, f"Mirror.{tag}", M["trim"], tube([foot, c + [0.0, -0.045, -0.07]], 0.022), mir)
+        add(sc, f"Mirror.{tag}", M["mirror"], extrude(oval(0.18, 0.10), c + [-0.078, 0, 0.0], (0, 0, 1), (0, 1, 0), (-1, 0, 0), 0.004), mir)
+        # kierunkowskaz w obudowie lusterka (pasek od czoła ku zewnętrznej krawędzi)
+        pts = [c + [0.082 * np.cos(a), -0.022, 0.100 * np.sin(a)] for a in np.radians(np.linspace(8, 78, 8))]
+        add(sc, f"Mirror.{tag}", M["amber"], tube(pts, 0.009), mir)
+        # klamki w kolorze nadwozia
+        for n in ("handle_front_R", "handle_rear_R"):
             h = lm[n] * [1, 1, 1]
-            add(sc, f"Detail.handle.{tag}", M["paint"], ellipsoid(h + [0, 0, -0.012], (0.068, 0.014, 0.012)), mir)
-            for dx in (-0.05, 0.05):
-                add(sc, f"Detail.handle.{tag}", M["paint"], cuboid(h + [dx, 0, -0.028], (0.022, 0.02, 0.03)), mir)
-            add(sc, f"Detail.handle.{tag}", M["dark"], ellipsoid(h + [0, -0.012, -0.036], (0.06, 0.03, 0.008)), mir)
+            x, v = skin.locate(h); base = body.point(A_(x), A_(v))
+            h = np.array([h[0], h[1], base[2] + 0.022])
+            add(sc, f"Detail.handle.{tag}", M["paint"], ellipsoid(h + [0, 0, -0.004], (0.075, 0.016, 0.012)), mir)
+            for dx in (-0.055, 0.055):
+                add(sc, f"Detail.handle.{tag}", M["paint"], cuboid(h + [dx, 0, -0.016], (0.024, 0.022, 0.024)), mir)
+            add(sc, f"Detail.handle.{tag}", M["dark"], ellipsoid(h + [0, -0.012, -0.024], (0.065, 0.03, 0.008)), mir)
     # antena dachowa
-    a0 = lm["antenna"]
-    add(sc, "Detail.antenna", M["trim"], tube([a0, a0 + [-0.05, 0.085, 0]], 0.004))
-    add(sc, "Detail.antenna", M["trim"], ellipsoid(a0 + [0, 0.004, 0], (0.03, 0.01, 0.018)))
+    a0 = lm["antenna"].copy()
+    x, v = skin.locate(a0); a0 = body.point(A_(x), A_(v)); a0[2] = 0.0
+    add(sc, "Detail.antenna", M["trim"], tube([a0, a0 + [-0.11, 0.17, 0]], 0.0035))
+    add(sc, "Detail.antenna", M["trim"], ellipsoid(a0 + [0, 0.006, 0], (0.035, 0.012, 0.02)))
+    # dysze spryskiwaczy na masce
+    if "washer_R" in lm:
+        for sgn in (1.0, -1.0):
+            x, v = skin.locate(lm["washer_R"])
+            add(sc, "Detail.washers", M["trim"], ellipsoid(surf(x, v, sgn, 0.002), (0.018, 0.006, 0.011)))
     # wycieraczki przednie: ramię i pióro tuż nad szybą przy podszybiu
-    hr = skin.locate(lm["hood_rear_R"])
-    for z0, z1, tag in ((-0.60, -0.02, "1"), (0.02, 0.60, "2")):
+    wb = R["windshield"].bounds
+    for z0, z1 in ((-0.62, -0.04), (0.02, 0.60)):
         pts = []
         for z in np.linspace(z0, z1, 14):
-            x, v = skin.locate_yz(0.985 + 0.02 * (1 - abs(z) / 0.7), z, front=True) if False else (hr[0] + 0.075 - 0.14 * (abs(z) / 0.75) ** 2, min(abs(z) / 0.75, 1.0) * 0.82)
+            t = min(abs(z) / 0.74, 1.0)
+            x, v = wb[2] - 0.035 - 0.13 * t ** 2, t * 1.25
             pts.append(surf(x, v, 1.0 if z >= 0 else -1.0, 0.018))
         add(sc, "Detail.wipers", M["trim"], tube(pts, 0.0065))
-        add(sc, "Detail.wipers", M["trim"], tube([pts[0] + [0.06, -0.01, 0], pts[5] + [0.012, 0.006, 0]], 0.008))
-    # wycieraczka tylna
-    tl = skin.locate(lm["taillamp_low_inner_R"])
-    pts = [surf(tl[0] - 0.012 + 0.02 * t, abs(z) / 0.62 * 0.8, 1.0 if z >= 0 else -1.0, 0.02) for t, z in zip(np.linspace(0, 1, 8), np.linspace(-0.10, 0.25, 8))]
+        add(sc, "Detail.wipers", M["trim"], tube([pts[0] + [0.06, -0.012, 0], pts[6] + [0.012, 0.006, 0]], 0.008))
+    # wycieraczka tylna: oś nad dolną krawędzią szyby, pióro w prawo
+    bb = R["backlight"].bounds
+    pts = [surf(bb[0] + 0.035 + 0.012 * t, abs(z) / 0.62 * 0.9, 1.0 if z >= 0 else -1.0, 0.02) for t, z in zip(np.linspace(0, 1, 8), np.linspace(-0.04, 0.30, 8))]
     add(sc, "Detail.wipers", M["trim"], tube(pts, 0.007))
-    add(sc, "Detail.wipers", M["trim"], ellipsoid(pts[0], (0.03, 0.022, 0.03)))
-    # znaczki
-    for name, front in (("badge_front", True), ("badge_rear", False)):
+    add(sc, "Detail.wipers", M["trim"], ellipsoid(pts[0], (0.035, 0.022, 0.03)))
+    # znaczki Forda
+    for name, front, lift in (("badge_front", True, 0.0), ("badge_rear", False, 0.0)):
         p = lm[name]
         x, v = skin.locate_yz(p[1], 0.0, front)
         base = surf(x, v)
-        nrm = body.normal(np.array(x), np.array(v))
+        nrm = body.normal(A_(x), A_(v))
         upv = np.cross([0, 0, 1.0], nrm); upv /= np.linalg.norm(upv)
         if upv[1] < 0:
             upv = -upv
-        add(sc, "Detail.badges", M["chrome"], extrude(oval(0.118, 0.048), base, (0, 0, 1), upv, nrm, 0.006))
-        add(sc, "Detail.badges", M["capblue"], extrude(oval(0.106, 0.038), base, (0, 0, 1), upv, nrm, 0.008))
-    p = lm["tdci_badge"]; x, v = skin.locate(p)
-    add(sc, "Detail.badges", M["chrome"], extrude(Polygon([(-0.035, -0.009), (0.035, -0.009), (0.035, 0.009), (-0.035, 0.009)]),
-                                                 surf(x, v), (0, 0, 1), (0, 1, 0), body.normal(np.array(x), np.array(v)), 0.004))
-    # żebra wlotów i kratka: wstęgi 20 mm w głąb wnęki
-    g, gl = lm["grille_top_R"], lm["grille_low_R"]
-    gpoly = Polygon([(0, 0.705), (0.2, 0.70), (g[2], g[1]), (g[2] - 0.02, (g[1] + gl[1]) / 2), (gl[2], gl[1]), (0.15, 0.588), (0, 0.585)])
-    gpoly = shapely.unary_union([gpoly, shapely.affinity.scale(gpoly, -1, 1, origin=(0, 0))]).buffer(-0.004)
-
-    def bar(line, depth, width, node, mat):
-        seg = line.intersection(gp)
-        for ln in (seg.geoms if hasattr(seg, "geoms") else [seg]):
-            if ln.is_empty or ln.geom_type != "LineString" or ln.length < 0.01:
-                continue
-            c = np.asarray(shapely.segmentize(ln, 0.02).coords)
-            pts = [surf(*skin.locate_yz(y, z, front), 1.0 if z >= 0 else -1.0, -depth) for z, y in c]
-            d = c[-1] - c[0]; d /= np.linalg.norm(d)
-            add(sc, node, mat, ribbon(pts, (0, -d[0], d[1]) if abs(d[0]) > 1e-6 else (0, 0, 1), width))
-
+        add(sc, "Detail.badges", M["chrome"], extrude(oval(0.125, 0.052), base - nrm * 0.004, (0, 0, 1), upv, nrm, 0.010))
+        add(sc, "Detail.badges", M["capblue"], extrude(oval(0.112, 0.041), base - nrm * 0.004, (0, 0, 1), upv, nrm, 0.012))
+    # napis FOCUS na klapie (lewa strona)
+    if "focus_script" in lm:
+        p = lm["focus_script"]
+        x, v = skin.locate_yz(p[1], abs(p[2]), False)
+        base = surf(x, v, -1.0); nrm = body.normal(A_(x), A_(v), -1.0)
+        upv = np.cross(nrm, [0, 0, 1.0]); upv /= np.linalg.norm(upv)
+        if upv[1] < 0:
+            upv = -upv
+        right = np.cross(upv, nrm)
+        txt, tw = text_polygons("FOCUS", 0.022)
+        add(sc, "Detail.badges", M["chrome"], extrude(shapely.affinity.translate(txt, -tw / 2, -0.011), base, right, upv, nrm, 0.003))
+    # żebra wlotów: wstęgi w głębi wnęk
     from shapely.geometry import LineString
-    gp, front = gpoly, True
-    for k in np.arange(-0.6, 0.6, 0.03):
-        bar(LineString([(k, 0.55), (k + 0.11, 0.75)]), 0.018, 0.005, "Trim.grille_mesh", M["trim"])
-        bar(LineString([(k, 0.55), (k - 0.11, 0.75)]), 0.018, 0.005, "Trim.grille_mesh", M["trim"])
-    lg = Polygon([(0, 0.40), (0.30, 0.40), (0.39, 0.39), (0.37, 0.315), (0.2, 0.30), (0, 0.295)])
-    gp = shapely.unary_union([lg, shapely.affinity.scale(lg, -1, 1, origin=(0, 0))]).buffer(-0.004)
-    for y in (0.325, 0.35, 0.375):
-        bar(LineString([(-0.5, y), (0.5, y)]), 0.02, 0.012, "Trim.lower_grille_bars", M["trim"])
-    fb = Polygon([(lm[n][2], lm[n][1]) for n in ("fogbezel_TL", "fogbezel_TR", "fogbezel_BR", "fogbezel_BL")]).buffer(-0.006)
-    fx = lm["fog_R"][2]
+
+    def bars(region, ys, zs, depth, width, node, front=True):
+        gp = yz_polygon(skin, region).buffer(-0.004)
+        if gp.is_empty:
+            return
+        zmax = gp.bounds[2]
+        lines = [LineString([(-zmax - 0.02, y), (zmax + 0.02, y)]) for y in ys] + [LineString([(z, gp.bounds[1] - 0.02), (z, gp.bounds[3] + 0.02)]) for z in zs]
+        for ln0 in lines:
+            seg = ln0.intersection(gp)
+            for ln in (seg.geoms if hasattr(seg, "geoms") else [seg]):
+                if ln.is_empty or ln.geom_type != "LineString" or ln.length < 0.012:
+                    continue
+                c = np.asarray(shapely.segmentize(ln, 0.02).coords)
+                pts = [surf(*skin.locate_yz(y, z, front), 1.0 if z >= 0 else -1.0, -depth) for z, y in c]
+                d = c[-1] - c[0]; d /= np.linalg.norm(d)
+                add(sc, node, M["trim"], ribbon(pts, (0, 1, 0) if abs(d[0]) > abs(d[1]) else (0, 0, 1), width))
+
+    g = yz_polygon(skin, R["grille"]).bounds
+    bars(R["grille"], np.linspace(g[1] + 0.018, g[3] - 0.012, 3), np.arange(-0.30, 0.31, 0.10), 0.022, 0.010, "Trim.grille_bars")
+    g = yz_polygon(skin, R["lower_grille"]).bounds
+    bars(R["lower_grille"], np.linspace(g[1] + 0.03, g[3] - 0.03, 5), np.arange(-0.36, 0.37, 0.12), 0.028, 0.012, "Trim.lower_grille_bars")
+    fb = R["fog_bezel"].difference(R["fog_lamp"].buffer(0.01))
+    g = yz_polygon(skin, R["fog_bezel"]).bounds
+    fz = yz_polygon(skin, R["fog_lamp"]).bounds[2]
+    gp = yz_polygon(skin, R["fog_bezel"]).buffer(-0.006)
     for sgn in (1, -1):
-        gp = shapely.affinity.scale(fb, sgn, 1, origin=(0, 0))
-        for y in (lm["fog_R"][1] - 0.03, lm["fog_R"][1], lm["fog_R"][1] + 0.03):
-            bar(LineString([(sgn * 0.3, y), (sgn * (fx - 0.06), y)]), 0.006, 0.012, "Trim.fog_slats", M["trim"])
+        for y in np.linspace(g[1] + 0.03, g[3] - 0.03, 3):
+            seg = LineString([(sgn * (fz + 0.015), y), (sgn * (g[2] + 0.02), y)]).intersection(gp)
+            for ln in (seg.geoms if hasattr(seg, "geoms") else [seg]):
+                if ln.is_empty or ln.geom_type != "LineString" or ln.length < 0.012:
+                    continue
+                c = np.asarray(shapely.segmentize(ln, 0.02).coords)
+                pts = [surf(*skin.locate_yz(yy, z, True), 1.0 if z >= 0 else -1.0, -0.006) for z, yy in c]
+                add(sc, "Trim.fog_slats", M["trim"], ribbon(pts, (0, 1, 0), 0.012))
 
 
 # ---------- tablice rejestracyjne: znaki jako bryły
@@ -328,41 +377,38 @@ def plate(sc, M, node, center, u, vdir, n):
     add(sc, node, M["ink"], extrude(shapely.affinity.translate(txt, 0.044 + (W - 0.044 - tw) / 2, (H - 0.080) / 2), o + n * 0.002, u, vdir, n, 0.0015))
 
 
-def plates(sc, M, skin, lm):
+def plates(sc, M, skin, lm, R):
     body = skin.body
-    # przód: środek z punktów zaznaczonych na zdjęciach (tabliczka dealera w tym samym miejscu)
-    t, b = lm["plate_front_top_R"], lm["plate_front_bot_R"]
+    # przód: na dolnym wlocie, wysokość środka z punktów zaznaczonych na zdjęciach BF i AF
+    t, b = lm["plate_f_top_R"], lm["plate_f_bot_R"]
     yc = (t[1] + b[1]) / 2
     x, v = skin.locate_yz(yc, 0.0, True)
     base = body.point(np.array(x), np.array(v))
-    n = np.array([1.0, 0.12, 0.0]); n /= np.linalg.norm(n)
+    n = np.array([1.0, 0.10, 0.0]); n /= np.linalg.norm(n)
     vd = np.cross(n, [0, 0, -1.0]); vd /= np.linalg.norm(vd)
     if vd[1] < 0:
         vd = -vd
-    plate(sc, M, "Plate.Front", [base[0] + 0.006, yc, 0.0], (0, 0, -1.0), vd, n)
-    add(sc, "Plate.Front", M["trim"], cuboid([base[0] - 0.004, yc, 0.0], (0.02, 0.125, 0.53)))
-    # tył: we wnęce klapy
-    t, b = lm["plate_rear_top_R"], lm["plate_rear_bot_R"]
-    yc = (t[1] + b[1]) / 2
-    xt, vt = skin.locate_yz(t[1], 0.0, False); xb, vb = skin.locate_yz(b[1], 0.0, False)
-    pt_, pb_ = body.point(np.array(xt), np.array(vt)), body.point(np.array(xb), np.array(vb))
-    vd = pt_ - pb_; vd[2] = 0; vd /= np.linalg.norm(vd)
+    plate(sc, M, "Plate.Front", [base[0] + 0.008, yc, 0.0], (0, 0, -1.0), vd, n)
+    add(sc, "Plate.Front", M["trim"], cuboid([base[0] - 0.006, yc, 0.0], (0.024, 0.125, 0.53)))
+    # tył: we wnęce klapy, w miejscu zmierzonym na zdjęciach (narożniki tablicy na autach A i E)
+    t, b = np.array(lm["plate_r_top_R"], float), np.array(lm["plate_r_bot_R"], float)
+    vd = np.array([t[0] - b[0], t[1] - b[1], 0.0]); vd /= np.linalg.norm(vd)
     n = np.array([-vd[1], vd[0], 0.0])
     if n[0] > 0:
         n = -n
-    c = (pt_ + pb_) / 2
-    plate(sc, M, "Plate.Rear", np.array([c[0], yc, 0.0]) + n * 0.003, (0, 0, 1.0), vd, n)
+    plate(sc, M, "Plate.Rear", np.array([(t[0] + b[0]) / 2, (t[1] + b[1]) / 2, 0.0]) - n * 0.003, (0, 0, 1.0), vd, n)
+    add(sc, "Plate.Rear", M["trim"], cuboid([(t[0] + b[0]) / 2 + 0.007, (t[1] + b[1]) / 2, 0.0], (0.006, 0.118, 0.524)))
 
 
 # ---------- wnętrze
-def interior(sc, M, skin, lm):
+def interior(sc, M, skin, lm, R):
     from shapely.geometry import box
     for s in (1.0, -1.0):
         P, Nn, T = skin.mesh(box(-1.62, 0.0, 0.36, 1.0), s, -0.03); sc.add("Interior.headliner", M["cabin"], P, Nn, T[:, ::-1])
-        P, Nn, T = skin.mesh(box(-1.30, 2.03, 1.02, 3.8), s, -0.07); sc.add("Interior.door_cards", M["cabin"], P, Nn, T[:, ::-1])
+        P, Nn, T = skin.mesh(box(-0.92, 2.03, 0.88, 3.8), s, -0.07); sc.add("Interior.door_cards", M["cabin"], P, Nn, T[:, ::-1])
         P, Nn, T = skin.mesh(box(-1.75, 1.0, 1.0, 2.03), s, -0.035)
     A = lambda node, mat, mesh, mirror=False: add(sc, node, mat, mesh, mirror)
-    A("Interior.floor", M["cabin"], cuboid((-0.45, 0.30, 0), (2.95, 0.03, 1.46)))
+    A("Interior.floor", M["cabin"], cuboid((-0.29, 0.30, 0), (2.63, 0.03, 1.40)))            # kończy się przed tylnym zderzakiem
     A("Interior.floor", M["cabin"], cuboid((1.02, 0.62, 0), (0.04, 0.68, 1.44)))            # ściana grodziowa
     A("Interior.floor", M["cabin"], cuboid((-1.62, 0.70, 0), (0.50, 0.03, 1.20)))           # podłoga bagażnika
     A("Interior.shelf", M["cabin"], cuboid((-1.66, 1.03, 0), (0.42, 0.02, 1.16), rot_z(-4)))
@@ -400,5 +446,6 @@ def interior(sc, M, skin, lm):
         A("Interior.seats", M["seat"], ellipsoid((-1.44, 1.16, z), (0.05, 0.08, 0.12), R=rot_z(-15)))
     A("Interior.seats", M["cabin"], cuboid((-0.98, 0.38, 0), (0.52, 0.14, 1.30)))
     # lusterko wsteczne
-    wt = lm["windshield_top_R"]
-    A("Interior.mirror", M["dark"], cuboid((wt[0] + 0.10, wt[1] - 0.035, 0.0), (0.02, 0.06, 0.24)))
+    wb = R["windshield"].bounds
+    wt = skin.body.point(np.array(wb[0] + 0.03), np.array(0.0))
+    A("Interior.mirror", M["dark"], cuboid((wt[0] + 0.08, wt[1] - 0.075, 0.0), (0.02, 0.06, 0.24)))

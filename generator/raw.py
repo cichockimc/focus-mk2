@@ -35,7 +35,7 @@ def wheels(scene, mat_tyre, mat_rim):
 
 
 def shell(body, nx=260, nv=12):
-    xs = stations(nx)
+    xs = body.stations(nx); nx = len(xs)
     vs = np.concatenate([np.linspace(k, k + 1, nv, endpoint=False) for k in range(5)] + [[5.0]])
     X, V = np.meshgrid(xs, vs, indexing="ij")
     out = []

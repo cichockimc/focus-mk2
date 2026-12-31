@@ -1,0 +1,168 @@
+{
+ "fitted_height_mm": 1503.2,
+ "candidates_mm": [
+  1454,
+  1475,
+  1497,
+  1510,
+  1525
+ ],
+ "views": {
+  "BF": [
+   {
+    "height_mm": 1454,
+    "roof_gap_px": -21.79,
+    "roof_gap_mm": -24.2,
+    "mean_px": 8.86,
+    "points": 118
+   },
+   {
+    "height_mm": 1475,
+    "roof_gap_px": -10.79,
+    "roof_gap_mm": -12.0,
+    "mean_px": 7.22,
+    "points": 118
+   },
+   {
+    "height_mm": 1497,
+    "roof_gap_px": -4.0,
+    "roof_gap_mm": -4.5,
+    "mean_px": 6.34,
+    "points": 118
+   },
+   {
+    "height_mm": 1510,
+    "roof_gap_px": 4.0,
+    "roof_gap_mm": 4.5,
+    "mean_px": 6.64,
+    "points": 118
+   },
+   {
+    "height_mm": 1525,
+    "roof_gap_px": 12.0,
+    "roof_gap_mm": 13.4,
+    "mean_px": 8.52,
+    "points": 118
+   }
+  ],
+  "AF": [
+   {
+    "height_mm": 1454,
+    "roof_gap_px": -17.18,
+    "roof_gap_mm": -26.1,
+    "mean_px": 9.5,
+    "points": 87
+   },
+   {
+    "height_mm": 1475,
+    "roof_gap_px": -8.0,
+    "roof_gap_mm": -12.2,
+    "mean_px": 7.98,
+    "points": 87
+   },
+   {
+    "height_mm": 1497,
+    "roof_gap_px": -4.0,
+    "roof_gap_mm": -6.1,
+    "mean_px": 7.14,
+    "points": 87
+   },
+   {
+    "height_mm": 1510,
+    "roof_gap_px": 4.39,
+    "roof_gap_mm": 6.7,
+    "mean_px": 7.1,
+    "points": 87
+   },
+   {
+    "height_mm": 1525,
+    "roof_gap_px": 8.39,
+    "roof_gap_mm": 12.9,
+    "mean_px": 7.96,
+    "points": 87
+   }
+  ],
+  "AR": [
+   {
+    "height_mm": 1454,
+    "roof_gap_px": -14.0,
+    "roof_gap_mm": -27.6,
+    "mean_px": 7.58,
+    "points": 98
+   },
+   {
+    "height_mm": 1475,
+    "roof_gap_px": -8.59,
+    "roof_gap_mm": -17.0,
+    "mean_px": 6.57,
+    "points": 98
+   },
+   {
+    "height_mm": 1497,
+    "roof_gap_px": -2.0,
+    "roof_gap_mm": -4.0,
+    "mean_px": 5.95,
+    "points": 98
+   },
+   {
+    "height_mm": 1510,
+    "roof_gap_px": 4.0,
+    "roof_gap_mm": 8.0,
+    "mean_px": 6.09,
+    "points": 98
+   },
+   {
+    "height_mm": 1525,
+    "roof_gap_px": 6.39,
+    "roof_gap_mm": 12.7,
+    "mean_px": 6.98,
+    "points": 98
+   }
+  ],
+  "FR": [
+   {
+    "height_mm": 1454,
+    "roof_gap_px": -21.18,
+    "roof_gap_mm": -42.2,
+    "mean_px": 14.34,
+    "points": 80
+   },
+   {
+    "height_mm": 1475,
+    "roof_gap_px": -12.0,
+    "roof_gap_mm": -23.9,
+    "mean_px": 12.09,
+    "points": 80
+   },
+   {
+    "height_mm": 1497,
+    "roof_gap_px": -6.0,
+    "roof_gap_mm": -12.0,
+    "mean_px": 10.26,
+    "points": 80
+   },
+   {
+    "height_mm": 1510,
+    "roof_gap_px": -2.0,
+    "roof_gap_mm": -4.0,
+    "mean_px": 9.41,
+    "points": 80
+   },
+   {
+    "height_mm": 1525,
+    "roof_gap_px": 2.0,
+    "roof_gap_mm": 4.0,
+    "mean_px": 8.86,
+    "points": 81
+   }
+  ]
+ },
+ "estimate_mm": {
+  "BF": 1501.0,
+  "AF": 1501.0,
+  "AR": 1502.0,
+  "FR": 1517.0
+ },
+ "mean_mm": 1505.0,
+ "spread_mm": 7.0
+}

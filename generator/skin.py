@@ -5,7 +5,6 @@ import numpy as np
 import shapely
 from shapely.geometry import Polygon
 
-from surface import X_FRONT, X_REAR, stations
 
 EMPTY = (np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int))
 
@@ -13,9 +12,9 @@ EMPTY = (np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int))
 class Skin:
     def __init__(self, body, nx=300, nv=12):
         self.body = body
-        self.xs = stations(nx)
+        self.xs = body.stations(nx)
         self.vs = np.linspace(0, 5, 5 * nv + 1)
-        self._X = np.linspace(X_REAR + 0.002, X_FRONT - 0.002, 1100)
+        self._X = np.linspace(body.u_min + 0.002, body.u_max - 0.002, 1100 + 150 * len(body.caps))
         self._V = np.linspace(0, 5, 301)
         self._XG, self._VG = np.meshgrid(self._X, self._V, indexing="ij")
         self._S = body.point(self._XG, self._VG, 1.0)
@@ -75,10 +74,10 @@ class Skin:
     def metric(self, x, v):
         """Długości (m) odpowiadające jednostce x i jednostce v w danym miejscu."""
         e = 1e-3
-        v = float(np.clip(v, 0.003, 4.997)); x = float(np.clip(x, X_REAR + 0.003, X_FRONT - 0.003))
+        v = float(np.clip(v, 0.003, 4.997)); x = float(np.clip(x, self.body.u_min + 0.003, self.body.u_max - 0.003))
         a = self.body.point(np.array(x + e), np.array(v)) - self.body.point(np.array(x - e), np.array(v))
         b = self.body.point(np.array(x), np.array(min(v + e, 5))) - self.body.point(np.array(x), np.array(max(v - e, 0)))
-        return float(np.linalg.norm(a) / (2 * e)), float(np.linalg.norm(b) / (2 * e))
+        return max(float(np.linalg.norm(a) / (2 * e)), 0.05), max(float(np.linalg.norm(b) / (2 * e)), 0.02)   # przy biegunie czoła metryka v dąży do zera
 
     def disc(self, x, v, radius, n=40):
         mx, mv = self.metric(x, v)
@@ -159,12 +158,15 @@ class Skin:
         Ps, Ts = [], []
         n = 0
         for pg in (poly.geoms if hasattr(poly, "geoms") else [poly]):
+            if pg.geom_type != "Polygon" or pg.area < 1e-6:
+                continue            # resztki po różnicy obszarów (odcinki, punkty)
             for ring in [pg.exterior] + list(pg.interiors):
                 c = np.asarray(shapely.segmentize(ring, step).coords)[:-1]
                 # brzeg leżący w osi auta (v = 0 lub 5) nie dostaje ścianki
                 x, v = c[:, 0], c[:, 1]
                 S = self.body.point(x, v, side); N = self.body.normal(x, v, side)
-                A, B = S + d0 * N, S + d1 * N
+                f = lambda d: d(x, v)[:, None] if callable(d) else d
+                A, B = S + f(d0) * N, S + f(d1) * N
                 m = len(c)
                 for k in range(m):
                     l = (k + 1) % m

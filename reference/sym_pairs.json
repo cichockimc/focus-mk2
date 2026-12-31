@@ -1,0 +1,353 @@
+{
+ "note": "Pary punkt\u00f3w symetrycznych i pary kraw\u0119dzi na pojedynczych zdj\u0119ciach (piksele orygina\u0142\u00f3w). pairs: [punkt, punkt]; edges: [kraw\u0119d\u017a, kraw\u0119d\u017a]; center: punkt w osi auta.",
+ "ER": {
+  "end": "rear",
+  "pairs": {
+   "handle_bar_top": [
+    [
+     487,
+     836
+    ],
+    [
+     1639,
+     830
+    ]
+   ],
+   "handle_bar_bottom": [
+    [
+     530,
+     908
+    ],
+    [
+     1587,
+     902
+    ]
+   ],
+   "recess_bottom": [
+    [
+     704,
+     1093
+    ],
+    [
+     1395,
+     1089
+    ]
+   ],
+   "plate_show_top": [
+    [
+     730,
+     945
+    ],
+    [
+     1371,
+     945
+    ]
+   ],
+   "plate_show_bottom": [
+    [
+     730,
+     1076
+    ],
+    [
+     1371,
+     1076
+    ]
+   ]
+  },
+  "edges": {
+   "recess_side": [
+    [
+     [
+      1587,
+      902
+     ],
+     [
+      1395,
+      1089
+     ]
+    ],
+    [
+     [
+      530,
+      908
+     ],
+     [
+      704,
+      1093
+     ]
+    ]
+   ]
+  },
+  "note": "Kamera ER ma s\u0142abo wyznaczone po\u0142o\u017cenie boczne (auto wystawowe, znane tylko punkty ty\u0142u), dlatego z symetrii brane s\u0105 tylko punkty \u015brodkowej cz\u0119\u015bci klapy; naro\u017cnik pochodzi z dw\u00f3ch zdj\u0119\u0107 (two_view)."
+ },
+ "two_view": {
+  "note": "Punkty i krzywe prawej strony ty\u0142u widoczne na dw\u00f3ch zdj\u0119ciach (ER i AR). Krzywa: promie\u0144 przez punkt krzywej z pierwszego zdj\u0119cia przeci\u0119ty ze sto\u017ckiem promieni krzywej z drugiego.",
+  "points": {
+   "gate_gap_corner": {
+    "ER": [
+     1851,
+     1099
+    ],
+    "AR": [
+     665,
+     668
+    ]
+   },
+   "shelf_joint": {
+    "ER": [
+     2033,
+     1083
+    ],
+    "AR": [
+     795,
+     669
+    ]
+   },
+   "reflector_inner_bottom": {
+    "ER": [
+     1832,
+     1507
+    ],
+    "AR": [
+     636,
+     897
+    ]
+   },
+   "reflector_outer_bottom": {
+    "ER": [
+     1988,
+     1498
+    ],
+    "AR": [
+     755,
+     895
+    ]
+   }
+  },
+  "curves": {
+   "gate_gap_side": [
+    [
+     "ER",
+     [
+      [
+       1830,
+       697
+      ],
+      [
+       1839,
+       767
+      ],
+      [
+       1849,
+       941
+      ],
+      [
+       1854,
+       1097
+      ]
+     ]
+    ],
+    [
+     "AR",
+     [
+      [
+       669,
+       412
+      ],
+      [
+       661,
+       435
+      ],
+      [
+       657,
+       470
+      ],
+      [
+       657,
+       520
+      ],
+      [
+       659,
+       570
+      ],
+      [
+       660,
+       620
+      ],
+      [
+       662,
+       665
+      ]
+     ]
+    ]
+   ],
+   "bumper_shelf_arc": [
+    [
+     "ER",
+     [
+      [
+       2033,
+       1083
+      ],
+      [
+       2028,
+       1110
+      ],
+      [
+       2018,
+       1140
+      ],
+      [
+       2010,
+       1156
+      ]
+     ]
+    ],
+    [
+     "AR",
+     [
+      [
+       795,
+       669
+      ],
+      [
+       793,
+       683
+      ],
+      [
+       786,
+       697
+      ],
+      [
+       775,
+       709
+      ],
+      [
+       760,
+       718
+      ],
+      [
+       742,
+       724
+      ],
+      [
+       720,
+       729
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "BF": {
+  "end": "front",
+  "pairs": {
+   "chrome_tip": [
+    [
+     323,
+     1093
+    ],
+    [
+     1217,
+     1165
+    ]
+   ],
+   "headlamp_inner_low_tip": [
+    [
+     283,
+     1219
+    ],
+    [
+     1208,
+     1310
+    ]
+   ],
+   "grille_bottom_corner": [
+    [
+     357,
+     1223
+    ],
+    [
+     1090,
+     1290
+    ]
+   ],
+   "plate_top": [
+    [
+     404,
+     1401
+    ],
+    [
+     962,
+     1460
+    ]
+   ],
+   "plate_bottom": [
+    [
+     404,
+     1554
+    ],
+    [
+     966,
+     1613
+    ]
+   ]
+  },
+  "edges": {
+   "lower_grille_side": [
+    [
+     [
+      1047,
+      1430
+     ],
+     [
+      1087,
+      1457
+     ],
+     [
+      1133,
+      1503
+     ],
+     [
+      1180,
+      1550
+     ],
+     [
+      1233,
+      1597
+     ],
+     [
+      1280,
+      1643
+     ],
+     [
+      1307,
+      1677
+     ]
+    ],
+    [
+     [
+      340,
+      1353
+     ],
+     [
+      290,
+      1387
+     ],
+     [
+      240,
+      1453
+     ],
+     [
+      220,
+      1507
+     ],
+     [
+      217,
+      1547
+     ]
+    ]
+   ]
+  }
+ }
+}

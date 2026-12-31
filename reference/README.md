@@ -1,25 +1,36 @@
 # Dane odniesienia
 
-- `dimensions.json`: wymiary z niezależnych źródeł z odnośnikami.
-- `measure.json`: specyfikacja dla `cmt measure` i dla `tests/test_model.py`. Każda wartość pochodzi z `dimensions.json`.
-- `landmarks.json`: 49 punktów zaznaczonych ręcznie na czterech zdjęciach (piksele).
-- `wheel_ellipses.json`: obrysy kołpaków wykryte na zdjęciach (elipsy).
-- `reconstruction.json`: wynik `tools/bundle.py`, czyli kamery i położenia punktów w układzie auta.
-- `photo_features.json`: obrysy reflektora, lampy tylnej, wnęki halogenu i listwy zderzaka przeniesione ze zdjęć na poszycie oraz promienie nadkoli.
+Wszystko, z czego powstał model, i wszystko, z czym jest porównywany. Zdjęć tu nie ma (`local/` jest pomijany);
+piksele w plikach odnoszą się do oryginałów z Wikimedia Commons w rozmiarach podanych w `landmarks.json`.
 
-## Wysokość: 1454 czy 1497 mm
+| Plik | Co zawiera | Skąd |
+| --- | --- | --- |
+| `variant.json` | wariant modelu: rocznik, strona kierownicy, tablice, wzorzec | ustalenia z 31.12.2026 |
+| `dimensions.json` | wymiary z dokumentów ze źródłami, sprzeczności i pomiary własne | ADAC, L'argus, AutoScout24, Honest John |
+| `measure.json` | wymiary sprawdzane przez `cmt measure` i testy, każdy z odnośnikiem | `dimensions.json` |
+| `landmarks.json` | punkty zaznaczone ręcznie na zdjęciach BF, AF, AR, FR, ER | zdjęcia |
+| `outlines.json` | obrysy detali obrysowane ręcznie na zdjęciach | zdjęcia |
+| `sym_pairs.json` | pary punktów symetrycznych i krzywe widoczne na dwóch zdjęciach | zdjęcia |
+| `cameras.json`, `fit_state.json` | kamery pięciu zdjęć | `tools/fit_joint.py`, `tools/triangulate.py` |
+| `reconstruction.json` | punkty 3D z co najmniej dwóch zdjęć | `tools/triangulate.py` |
+| `sym_points.json` | punkty 3D z symetrii na jednym zdjęciu i z krzywych na dwóch | `tools/sym_points.py` |
+| `photo_features.json` | obrysy detali przeniesione na poszycie | `tools/photo_features.py` |
+| `shape_initial.json` | tabele startowe i odniesienie gładkości dla dopasowania | wersja sprzed liftingu + nowe końce |
+| `height_check.json` | pomiar wysokości na czterech zdjęciach | `tools/height_check.py` |
+| `wheel_size.json` | pomiar średnicy kołpaka na zdjęciu BF | `tools/wheel_size.py` |
+| `cap_rear.png`, `cap_front.png` | przekroje czół: pole głębokości, tabele, punkty zmierzone | `tools/cap_plot.py` |
+| `heldout_points.json` | punkty zaznaczone na zdjęciu odłożonym BR, tylko do ustawienia kamery | zdjęcie BR |
+| `heldout.json` | kamera zdjęcia BR i błędy punktów | `tools/heldout.py` |
+| `results.json` | porównanie obrysów zdjęcie / render dla sześciu zdjęć | `tools/compare_all.py` (`cmt compare`) |
 
-Szwajcarska homologacja typu podaje 1454 mm, dane Forda i polskie katalogi 1497 mm.
-Rekonstrukcja ze zdjęć, w której skalę ustala rozstaw osi, a okrągłość kołpaków pilnuje równej skali w pionie i poziomie,
-dała dach na wysokości 1514 mm. Niepewność tego pomiaru oceniam na około 20 mm, bo dach nie ma punktów do zaznaczenia
-i jego wysokość wynika z dopasowania obrysu. Wynik zgadza się z 1497, a nie z 1454, więc model ma 1497 mm.
+## Zasady
 
-## Koła
-
-Fordowskie dane dla wersji podstawowej podają 195/65 R15. Na zdjęciach wzorcowego egzemplarza średnica kołpaka wychodzi 439 mm,
-co odpowiada kołnierzowi obręczy 16" (441 mm). Model ma opony 205/55 R16. Wysokość osi nad jezdnią z pomiaru: 299 mm.
-
-## Długość i zwisy
-
-Zwisy 871 i 833 mm pochodzą z jednego źródła (SAMAR) i razem z rozstawem osi dają 4344 mm, o 2 mm więcej niż długość
-z trzech źródeł. Model trzyma długość 4342 mm, zwisy ma 870 i 832 mm.
+- Zdjęcie BR (tył wzorca) nie występuje w `landmarks.json`, `outlines.json`, `sym_pairs.json` ani w plikach
+  z nich wyliczonych. Pilnuje tego test `HeldOut`.
+- Punkt trafia do `reconstruction.json` jako położenie 3D tylko wtedy, gdy widać go na co najmniej dwóch
+  zdjęciach albo gdy ma na jednym zdjęciu parę symetryczną.
+- Auta A, E, F to inne egzemplarze tego samego nadwozia. Z nich pochodzi kształt i detale tyłu; kolor, koła
+  i przód są ze wzorca B.
+- Dokładność: kamery 3-7 px na punktach kontrolnych, punkty 3D około 1-1,5 cm, głębokość z symetrii na zdjęciu
+  ER gorsza (kamera tego zdjęcia ma słabo wyznaczone położenie boczne), dlatego narożnik tyłu pochodzi
+  z krzywych widocznych na dwóch zdjęciach (ER i AR).

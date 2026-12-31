@@ -1,453 +1,212 @@
 {
- "note": "Punkty zaznaczone ręcznie na zdjęciach (piksele od lewego górnego rogu, obraz w skali ~1.045 oryginału z Commons). Układ auta: x do przodu od połowy rozstawu osi, y w górę od jezdni, z w prawo. Metry.",
+ "note": "Punkty zaznaczone ręcznie na zdjęciach (piksele oryginału z Commons, od lewego górnego rogu). Układ auta: x do przodu od połowy rozstawu osi, y w górę od jezdni, z w prawo. Metry. Zdjęcie odłożone do kontroli (tył egzemplarza B) nie ma tu żadnych punktów.",
+ "cars": {
+  "B": "szaroniebieski, wzorzec",
+  "A": "ciemnoszary",
+  "F": "czarny na stalowych obręczach",
+  "E": "ECOnetic, auto wystawowe: tylko punkty nadwozia"
+ },
  "views": {
-  "A": {
-   "file": "blau_front.png",
+  "BF": {
+   "file": "b_front.png",
    "size": [
-    2513,
-    1488
+    3044,
+    2040
    ],
-   "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Vorfacelift_(2004-2008)_Blau_front.jpg"
+   "car": "B",
+   "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_(Modellpflege,_seit_2008)_front_MJ.JPG"
   },
-  "B": {
-   "file": "blau_front1.png",
+  "AF": {
+   "file": "a_front.png",
    "size": [
-    2518,
-    1488
+    2220,
+    1551
    ],
-   "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Vorfacelift_(2004-2008)_Blau_front-1.jpg"
+   "car": "A",
+   "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Facelift_20090321_front.jpg"
   },
-  "C": {
-   "file": "blau_rear.png",
+  "AR": {
+   "file": "a_rear.png",
    "size": [
-    2332,
-    1487
+    2175,
+    1185
    ],
-   "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Vorfacelift_(2004-2008)_Blau_rear.jpg"
+   "car": "A",
+   "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Facelift_20090321_rear.jpg"
   },
-  "D": {
-   "file": "blau_rear1.png",
+  "FR": {
+   "file": "f_rear.png",
    "size": [
-    2532,
-    1488
+    2253,
+    1221
    ],
-   "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Vorfacelift_(2004-2008)_Blau_rear-1.jpg"
+   "car": "F",
+   "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_rear_MJ.JPG"
+  },
+  "ER": {
+   "file": "eco_rear.png",
+   "size": [
+    2548,
+    1911
+   ],
+   "car": "E",
+   "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_facelift_ECOnetic_(rear).jpg"
   }
  },
  "points": {
-  "wheel_FR_cap": {
+  "wheel_F": {
    "kind": "wheel",
    "x": 1.32,
-   "guess": [
-    1.32,
-    0.3,
-    0.87
-   ],
-   "obs": {
-    "A": [
-     953,
-     1130
+   "obs_L": {
+    "BF": [
+     2131,
+     1582
     ],
-    "B": [
-     1161.5,
-     1096
+    "FR": [
+     214,
+     687
+    ]
+   },
+   "obs_R": {
+    "AF": [
+     568,
+     1188
     ],
-    "C": [
-     2228,
-     796
-    ],
-    "D": [
-     2398,
-     802
+    "AR": [
+     1975,
+     665
     ]
    }
   },
-  "wheel_RR_cap": {
+  "wheel_R": {
    "kind": "wheel",
    "x": -1.32,
-   "guess": [
-    -1.32,
-    0.3,
-    0.87
-   ],
-   "obs": {
-    "A": [
-     104,
-     766
+   "obs_L": {
+    "BF": [
+     2879,
+     1100
     ],
-    "B": [
-     122,
-     768
+    "FR": [
+     1238,
+     955
+    ]
+   },
+   "obs_R": {
+    "AF": [
+     140,
+     823
     ],
-    "C": [
-     1486,
-     1140
-    ],
-    "D": [
-     1401,
-     1138
+    "AR": [
+     1091,
+     911
     ]
    }
   },
-  "tyre_FR_bottom": {
+  "ground_F": {
    "kind": "ground",
-   "guess": [
-    1.32,
-    0.0,
-    0.85
-   ],
-   "obs": {
-    "B": [
-     1172,
-     1381
+   "x": 1.32,
+   "track_mm": 1535,
+   "sigma": 25,
+   "obs_L": {
+    "BF": [
+     2083,
+     1935
     ],
-    "C": [
-     2214,
-     936
-    ],
-    "D": [
-     2375,
-     959
-    ],
-    "A": [
-     985,
-     1426
+    "FR": [
+     235,
+     829
     ]
    },
-   "track_mm": 1535
+   "obs_R": {
+    "AF": [
+     555,
+     1456
+    ],
+    "AR": [
+     1962,
+     812
+    ]
+   }
   },
-  "tyre_RR_bottom": {
+  "ground_R": {
    "kind": "ground",
-   "guess": [
-    -1.32,
-    0.0,
-    0.85
-   ],
-   "obs": {
-    "A": [
-     117,
-     934
+   "x": -1.32,
+   "track_mm": 1531,
+   "sigma": 25,
+   "obs_L": {
+    "BF": [
+     2835,
+     1318
     ],
-    "B": [
-     130,
-     926
-    ],
-    "C": [
-     1444,
-     1430
-    ],
-    "D": [
-     1362,
-     1430
+    "FR": [
+     1215,
+     1154
     ]
    },
-   "track_mm": 1531
+   "obs_R": {
+    "AF": [
+     171,
+     1004
+    ],
+    "AR": [
+     1054,
+     1118
+    ]
+   }
   },
   "handle_front": {
-   "kind": "free",
+   "kind": "sym",
    "guess": [
     0.3,
     0.85,
     0.9
    ],
-   "obs": {
-    "A": [
-     369,
-     508
+   "obs_L": {
+    "BF": [
+     2617,
+     778
     ],
-    "B": [
-     469,
-     507
+    "FR": [
+     617,
+     483
+    ]
+   },
+   "obs_R": {
+    "AF": [
+     275,
+     580
     ],
-    "C": [
-     1994.5,
-     540
-    ],
-    "D": [
-     2053,
-     533
+    "AR": [
+     1637,
+     462
     ]
    }
   },
   "handle_rear": {
-   "kind": "free",
+   "kind": "sym",
    "guess": [
     -0.65,
     0.88,
     0.9
    ],
-   "obs": {
-    "A": [
-     153,
-     443
+   "obs_L": {
+    "BF": [
+     2828,
+     663
     ],
-    "B": [
-     183,
-     442
-    ],
-    "C": [
-     1672,
-     559.5
-    ],
-    "D": [
-     1620,
-     547
+    "FR": [
+     1042,
+     525
     ]
-   }
-  },
-  "repeater": {
-   "kind": "free",
-   "guess": [
-    1.15,
-    0.78,
-    0.9
-   ],
-   "obs": {
-    "A": [
-     742,
-     614
+   },
+   "obs_R": {
+    "AF": [
+     165,
+     492
     ],
-    "B": [
-     927,
-     611
-    ],
-    "C": [
-     2188,
-     536
-    ],
-    "D": [
-     2332,
-     532
-    ]
-   }
-  },
-  "bpillar_belt_front": {
-   "kind": "free",
-   "guess": [
-    -0.1,
-    0.97,
-    0.86
-   ],
-   "obs": {
-    "A": [
-     402,
-     378
-    ],
-    "B": [
-     494,
-     374
-    ],
-    "C": [
-     1884,
-     429
-    ],
-    "D": [
-     1915,
-     415
-    ]
-   }
-  },
-  "bpillar_belt_rear": {
-   "kind": "free",
-   "guess": [
-    -0.22,
-    0.97,
-    0.86
-   ],
-   "obs": {
-    "A": [
-     351,
-     365
-    ],
-    "B": [
-     424,
-     365
-    ],
-    "C": [
-     1838,
-     423
-    ],
-    "D": [
-     1860.6,
-     406
-    ]
-   }
-  },
-  "reardoor_glass_rear_low": {
-   "kind": "free",
-   "guess": [
-    -0.95,
-    1.02,
-    0.84
-   ],
-   "obs": {
-    "A": [
-     200,
-     340
-    ],
-    "B": [
-     223,
-     338
-    ],
-    "C": [
-     1549,
-     410
-    ],
-    "D": [
-     1505,
-     392
-    ]
-   }
-  },
-  "bpillar_top_front": {
-   "kind": "free",
-   "guess": [
-    -0.25,
-    1.4,
-    0.62
-   ],
-   "obs": {
-    "A": [
-     470,
-     86
-    ],
-    "B": [
-     547,
-     87
-    ],
-    "C": [
-     1772.6,
-     121
-    ],
-    "D": [
-     1799,
-     104
-    ]
-   }
-  },
-  "door1_front_bottom": {
-   "kind": "free",
-   "guess": [
-    0.8,
-    0.25,
-    0.88
-   ],
-   "obs": {
-    "A": [
-     706,
-     1043
-    ],
-    "B": [
-     873,
-     1029.6
-    ]
-   }
-  },
-  "doorgap_bottom": {
-   "kind": "free",
-   "guess": [
-    -0.2,
-    0.25,
-    0.88
-   ],
-   "obs": {
-    "C": [
-     1911.6,
-     898
-    ],
-    "D": [
-     1962,
-     909
-    ]
-   }
-  },
-  "strip_front_end": {
-   "kind": "free",
-   "guess": [
-    0.75,
-    0.52,
-    0.92
-   ],
-   "obs": {
-    "A": [
-     677,
-     818
-    ],
-    "B": [
-     848,
-     808.7
-    ]
-   }
-  },
-  "strip_rear_end": {
-   "kind": "free",
-   "guess": [
-    -0.85,
-    0.55,
-    0.92
-   ],
-   "obs": {
-    "C": [
-     1712,
-     793.6
-    ],
-    "D": [
-     1682,
-     800
-    ]
-   }
-  },
-  "reardoor_rear_bottom": {
-   "kind": "free",
-   "guess": [
-    -0.8,
-    0.3,
-    0.88
-   ],
-   "obs": {
-    "C": [
-     1670,
-     1049
-    ],
-    "D": [
-     1645,
-     1047.6
-    ]
-   }
-  },
-  "fuel_cap": {
-   "kind": "free",
-   "guess": [
-    -1.55,
-    0.85,
-    0.88
-   ],
-   "obs": {
-    "C": [
-     1318.6,
-     607
-    ],
-    "D": [
-     1180,
-     589
-    ]
-   }
-  },
-  "quarter_glass_tip": {
-   "kind": "free",
-   "guess": [
-    -1.45,
-    1.1,
-    0.8
-   ],
-   "obs": {
-    "C": [
-     1324.5,
-     322
-    ],
-    "D": [
-     1208.5,
-     292
+    "AR": [
+     1272,
+     485
     ]
    }
   },
@@ -459,241 +218,219 @@
     0.0
    ],
    "obs": {
-    "A": [
-     2198,
-     804
+    "BF": [
+     685,
+     1212
     ],
-    "B": [
-     2330,
-     770
+    "AF": [
+     1607,
+     933
     ]
    }
   },
-  "grille_top": {
+  "chrome_tip": {
    "kind": "sym",
    "guess": [
     2.08,
-    0.82,
+    0.84,
     0.33
    ],
    "obs_R": {
-    "A": [
-     1905.5,
-     804
+    "BF": [
+     322,
+     1085
     ],
-    "B": [
-     2092,
-     775
+    "AF": [
+     1195,
+     888
     ]
    },
    "obs_L": {
-    "A": [
-     2369,
-     727.5
+    "BF": [
+     1214,
+     1160
     ],
-    "B": [
-     2441,
-     694
+    "AF": [
+     1905,
+     828
     ]
    }
   },
-  "grille_low_R": {
-   "kind": "free",
-   "guess": [
-    2.12,
-    0.7,
-    0.25
-   ],
-   "obs": {
-    "A": [
-     1986.6,
-     898.5
-    ],
-    "B": [
-     2166,
-     863
-    ]
-   }
-  },
-  "headlamp_R_inner_low": {
-   "kind": "free",
-   "guess": [
-    2.05,
-    0.72,
-    0.4
-   ],
-   "obs": {
-    "A": [
-     1851.6,
-     880.5
-    ],
-    "B": [
-     2047,
-     849
-    ]
-   }
-  },
-  "headlamp_R_rear_low": {
-   "kind": "free",
-   "guess": [
-    1.8,
-    0.74,
-    0.82
-   ],
-   "obs": {
-    "A": [
-     1442,
-     889.5
-    ],
-    "B": [
-     1701,
-     856.5
-    ]
-   }
-  },
-  "fog_R": {
-   "kind": "free",
-   "guess": [
-    2.05,
-    0.38,
-    0.62
-   ],
-   "obs": {
-    "A": [
-     1557,
-     1130
-    ],
-    "B": [
-     1796,
-     1079
-    ]
-   }
-  },
-  "fogbezel_TL": {
-   "kind": "free",
-   "guess": [
-    2.0,
-    0.47,
-    0.72
-   ],
-   "obs": {
-    "A": [
-     1471.7,
-     1033.5
-    ],
-    "B": [
-     1724,
-     1001
-    ]
-   }
-  },
-  "fogbezel_TR": {
-   "kind": "free",
-   "guess": [
-    2.13,
-    0.47,
-    0.36
-   ],
-   "obs": {
-    "A": [
-     1901,
-     1024.5
-    ],
-    "B": [
-     2095.5,
-     978
-    ]
-   }
-  },
-  "fogbezel_BR": {
-   "kind": "free",
-   "guess": [
-    2.12,
-    0.33,
-    0.45
-   ],
-   "obs": {
-    "A": [
-     1802,
-     1191
-    ],
-    "B": [
-     2012.5,
-     1133
-    ]
-   }
-  },
-  "fogbezel_BL": {
-   "kind": "free",
-   "guess": [
-    2.0,
-    0.33,
-    0.72
-   ],
-   "obs": {
-    "A": [
-     1478,
-     1182
-    ],
-    "B": [
-     1726,
-     1138
-    ]
-   }
-  },
-  "plate_front_top": {
+  "plate_f_top": {
    "kind": "sym",
    "guess": [
     2.18,
     0.56,
     0.26
    ],
+   "half_width": 0.26,
    "obs_R": {
-    "A": [
-     2067.6,
-     970.5
+    "BF": [
+     403,
+     1402
     ],
-    "B": [
-     2238,
-     935
+    "AF": [
+     1388,
+     1128
     ]
    },
    "obs_L": {
-    "A": [
-     2378,
-     903
+    "BF": [
+     957,
+     1460
     ],
-    "B": [
-     2463,
-     863
+    "AF": [
+     1827,
+     1078
     ]
    }
   },
-  "plate_front_bot": {
+  "plate_f_bot": {
    "kind": "sym",
    "guess": [
     2.18,
     0.45,
     0.26
    ],
+   "half_width": 0.26,
    "obs_R": {
-    "A": [
-     2072,
-     1110
+    "BF": [
+     407,
+     1528
     ],
-    "B": [
-     2236,
-     1057
+    "AF": [
+     1390,
+     1228
     ]
    },
    "obs_L": {
-    "A": [
-     2382.6,
-     1024.5
+    "BF": [
+     962,
+     1590
     ],
-    "B": [
-     2465,
-     971
+    "AF": [
+     1829,
+     1170
+    ]
+   }
+  },
+  "headlamp_inner_tip": {
+   "kind": "sym",
+   "guess": [
+    2.08,
+    0.72,
+    0.36
+   ],
+   "obs_L": {
+    "BF": [
+     1212,
+     1305
+    ]
+   },
+   "obs_R": {
+    "AF": [
+     1192,
+     1000
+    ]
+   }
+  },
+  "headlamp_top_tip": {
+   "kind": "sym",
+   "guess": [
+    1.62,
+    0.9,
+    0.8
+   ],
+   "obs_L": {
+    "BF": [
+     1905,
+     995
+    ]
+   },
+   "obs_R": {
+    "AF": [
+     692,
+     760
+    ]
+   }
+  },
+  "headlamp_low_outer": {
+   "kind": "sym",
+   "guess": [
+    1.78,
+    0.74,
+    0.84
+   ],
+   "obs_L": {
+    "BF": [
+     1830,
+     1212
+    ]
+   },
+   "obs_R": {
+    "AF": [
+     748,
+     932
+    ]
+   }
+  },
+  "fog": {
+   "kind": "sym",
+   "guess": [
+    2.05,
+    0.38,
+    0.62
+   ],
+   "obs_L": {
+    "BF": [
+     1570,
+     1585
+    ]
+   },
+   "obs_R": {
+    "AF": [
+     927,
+     1208
+    ]
+   }
+  },
+  "fogbezel_inner": {
+   "kind": "sym",
+   "guess": [
+    2.1,
+    0.4,
+    0.45
+   ],
+   "obs_L": {
+    "BF": [
+     1350,
+     1578
+    ]
+   },
+   "obs_R": {
+    "AF": [
+     1090,
+     1203
+    ]
+   }
+  },
+  "fogbezel_outer": {
+   "kind": "sym",
+   "guess": [
+    1.95,
+    0.38,
+    0.8
+   ],
+   "obs_L": {
+    "BF": [
+     1838,
+     1605
+    ]
+   },
+   "obs_R": {
+    "AF": [
+     735,
+     1218
     ]
    }
   },
@@ -705,59 +442,15 @@
     0.3
    ],
    "obs_R": {
-    "A": [
-     1493,
-     456
-    ],
-    "B": [
-     1641,
-     454
+    "BF": [
+     890,
+     757
     ]
    },
    "obs_L": {
-    "A": [
-     1818,
-     439
-    ],
-    "B": [
-     1907,
-     435
-    ]
-   }
-  },
-  "windshield_low_L": {
-   "kind": "free",
-   "guess": [
-    0.95,
-    1.0,
-    -0.7
-   ],
-   "obs": {
-    "A": [
-     1838,
-     400
-    ],
-    "B": [
-     1864,
-     397
-    ]
-   }
-  },
-  "hood_rear_R": {
-   "kind": "free",
-   "guess": [
-    0.95,
-    0.98,
-    0.78
-   ],
-   "obs": {
-    "A": [
-     941,
-     446
-    ],
-    "B": [
-     1129,
-     444
+    "BF": [
+     1405,
+     785
     ]
    }
   },
@@ -769,333 +462,226 @@
     0.0
    ],
    "obs": {
-    "A": [
-     1051,
-     65
+    "BF": [
+     1700,
+     206
     ],
-    "B": [
-     1118,
-     70
-    ]
-   }
-  },
-  "windshield_top_R": {
-   "kind": "free",
-   "guess": [
-    0.25,
-    1.42,
-    0.55
-   ],
-   "obs": {
-    "A": [
-     670,
-     83
-    ],
-    "B": [
-     783,
-     86
-    ]
-   }
-  },
-  "sail_tip": {
-   "kind": "free",
-   "guess": [
-    0.85,
-    0.95,
-    0.84
-   ],
-   "obs": {
-    "A": [
-     815,
-     491
-    ],
-    "B": [
-     999,
-     487
+    "AF": [
+     938,
+     168
     ]
    }
   },
   "badge_rear": {
    "kind": "center",
    "guess": [
-    -2.05,
+    -2.08,
     0.95,
     0.0
    ],
    "obs": {
-    "C": [
-     373,
-     475
+    "AR": [
+     320,
+     478
     ],
-    "D": [
-     292,
-     468.7
+    "FR": [
+     2018,
+     525
+    ],
+    "ER": [
+     1022,
+     843
     ]
    }
   },
-  "tdci_badge": {
-   "kind": "free",
-   "guess": [
-    -2.08,
-    0.82,
-    0.45
-   ],
-   "obs": {
-    "C": [
-     805.7,
-     600.5
-    ],
-    "D": [
-     650,
-     581
-    ]
-   }
-  },
-  "chmsl": {
-   "kind": "sym",
-   "guess": [
-    -1.75,
-    1.42,
-    0.12
-   ],
-   "obs_R": {
-    "C": [
-     867,
-     109
-    ],
-    "D": [
-     802,
-     107
-    ]
-   },
-   "obs_L": {
-    "C": [
-     653,
-     117
-    ],
-    "D": [
-     625.6,
-     119.7
-    ]
-   }
-  },
-  "gate_strip": {
-   "kind": "sym",
-   "guess": [
-    -2.08,
-    0.88,
-    0.33
-   ],
-   "obs_R": {
-    "C": [
-     687,
-     578
-    ],
-    "D": [
-     546,
-     550
-    ]
-   },
-   "obs_L": {
-    "C": [
-     159,
-     532
-    ],
-    "D": [
-     136,
-     521
-    ]
-   }
-  },
-  "plate_rear_top": {
+  "plate_r_top": {
    "kind": "sym",
    "guess": [
     -2.07,
     0.8,
     0.26
    ],
-   "obs_R": {
-    "C": [
-     563,
-     636.5
+   "half_width": 0.26,
+   "obs_L": {
+    "AR": [
+     240,
+     518
     ],
-    "D": [
-     449,
-     623
+    "ER": [
+     730,
+     945
     ]
    },
-   "obs_L": {
-    "C": [
-     237,
-     596
+   "obs_R": {
+    "AR": [
+     440,
+     548
     ],
-    "D": [
-     195,
-     594
+    "ER": [
+     1371,
+     945
     ]
-   }
+   },
+   "note": "narożniki tablicy 520 mm; egzemplarz F ma pustą ramkę, pominięty"
   },
-  "plate_rear_bot": {
+  "plate_r_bot": {
    "kind": "sym",
    "guess": [
     -2.09,
     0.69,
     0.26
    ],
-   "obs_R": {
-    "C": [
-     554.5,
-     727
+   "half_width": 0.26,
+   "obs_L": {
+    "AR": [
+     236,
+     582
     ],
-    "D": [
-     440,
-     712
+    "ER": [
+     730,
+     1076
     ]
    },
-   "obs_L": {
-    "C": [
-     232,
-     680
+   "obs_R": {
+    "AR": [
+     438,
+     618
     ],
-    "D": [
-     188.6,
-     672.7
+    "ER": [
+     1371,
+     1076
     ]
    }
   },
-  "taillamp_low_inner": {
+  "taillamp_low": {
    "kind": "sym",
    "guess": [
     -2.0,
-    1.0,
-    0.58
-   ],
-   "obs_R": {
-    "C": [
-     938,
-     423
-    ],
-    "D": [
-     781.5,
-     406
-    ]
-   },
-   "obs_L": {
-    "C": [
-     136,
-     395
-    ],
-    "D": [
-     140.5,
-     400.7
-    ]
-   }
-  },
-  "taillamp_R_top": {
-   "kind": "free",
-   "guess": [
-    -1.7,
-    1.38,
+    1.02,
     0.62
    ],
-   "obs": {
-    "C": [
-     1327,
-     117
+   "obs_L": {
+    "AR": [
+     185,
+     345
     ],
-    "D": [
-     1276.5,
-     122.4
+    "FR": [
+     1705,
+     455
+    ]
+   },
+   "obs_R": {
+    "AR": [
+     680,
+     398
     ]
    }
   },
-  "spoiler_tip_L": {
-   "kind": "free",
+  "chmsl": {
+   "kind": "center",
    "guess": [
-    -1.85,
-    1.4,
-    -0.55
+    -1.72,
+    1.45,
+    0.0
    ],
    "obs": {
-    "C": [
-     502.5,
-     163
+    "AR": [
+     620,
+     158
     ],
-    "D": [
-     515,
-     167.7
+    "FR": [
+     1690,
+     192
+    ],
+    "ER": [
+     1197,
+     305
     ]
    }
   },
-  "rearfog_TL": {
-   "kind": "free",
+  "rearfog_inner_top": {
+   "kind": "sym",
    "guess": [
     -2.12,
-    0.38,
-    0.35
+    0.4,
+    0.36
    ],
-   "obs": {
-    "C": [
-     805.7,
-     1126
+   "obs_L": {
+    "FR": [
+     1808,
+     912
+    ]
+   },
+   "obs_R": {
+    "AR": [
+     580,
+     848
     ],
-    "D": [
-     651,
-     1104
+    "ER": [
+     1763,
+     1430
     ]
    }
   },
-  "rearfog_TR": {
-   "kind": "free",
+  "rearfog_outer_top": {
+   "kind": "sym",
    "guess": [
-    -2.08,
-    0.38,
-    0.58
+    -2.06,
+    0.4,
+    0.62
    ],
-   "obs": {
-    "C": [
-     1005,
-     1137
+   "obs_L": {
+    "FR": [
+     1615,
+     920
+    ]
+   },
+   "obs_R": {
+    "AR": [
+     772,
+     853
     ],
-    "D": [
-     841,
-     1113
+    "ER": [
+     2022,
+     1405
     ]
    }
   },
-  "rearfog_bottom": {
+  "quarter_glass_tip": {
+   "kind": "sym",
+   "guess": [
+    -1.45,
+    1.12,
+    0.8
+   ],
+   "obs_L": {
+    "FR": [
+     1382,
+     362
+    ]
+   },
+   "obs_R": {
+    "AR": [
+     975,
+     300
+    ]
+   }
+  },
+  "focus_script": {
    "kind": "free",
    "guess": [
     -2.1,
-    0.3,
-    0.47
+    0.72,
+    -0.5
    ],
    "obs": {
-    "C": [
-     904.5,
-     1215
+    "FR": [
+     1800,
+     688
     ],
-    "D": [
-     739,
-     1187
-    ]
-   }
-  },
-  "bumperstrip_R_tip": {
-   "kind": "free",
-   "guess": [
-    -2.0,
-    0.55,
-    0.75
-   ],
-   "obs": {
-    "C": [
-     1048.6,
-     915
-    ],
-    "D": [
-     879,
-     891
+    "ER": [
+     447,
+     1055
     ]
    }
   }

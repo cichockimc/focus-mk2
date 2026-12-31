@@ -1,8 +1,10 @@
-"""Buduje model Forda Focusa II 5d (przed liftem) i zapisuje GLB.
+"""Buduje model Forda Focusa II 5d po liftingu (2008-2011) i zapisuje GLB.
 
 Użycie: python generator/build.py out/focus.glb
-Kształt poszycia: generator/shape.json (dopasowany do zdjęć, patrz tools/fit_silhouette.py).
-Położenie detali: reference/reconstruction.json (punkty 3D wyznaczone ze zdjęć).
+Kształt poszycia: generator/shape.json (dopasowany do zdjęć, tools/fit_joint.py).
+Obrysy szyb, lamp, wlotów i linii podziału: reference/photo_features.json (obrysowane na zdjęciach
+i przeniesione na poszycie, tools/photo_features.py).
+Położenie klamek, znaczków, anteny, tablic: reference/reconstruction.json (triangulacja z kilku zdjęć).
 """
 import json
 import sys
@@ -10,28 +12,22 @@ from pathlib import Path
 
 import numpy as np
 import shapely
-from shapely.geometry import Polygon, box
+from shapely.geometry import Polygon, LineString, box
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from glb import Scene, revolve, vertex_normals, orient_outward
+from glb import Scene
 from skin import Skin
-from surface import Body, X_FRONT, X_REAR
+from surface import Body, AXLE
 import details
 
-AXLE_X = 1.320
-TRACK_F, TRACK_R = 1.535, 1.531
-
-
-def photo_features():
-    p = HERE.parent / "reference" / "photo_features.json"
-    return json.loads(p.read_text()) if p.exists() else {"polygons": {}, "arches": {}}
+REF = HERE.parent / "reference"
 
 
 def materials(sc):
     m = {}
-    m["paint"] = sc.material("lakier", (0.006, 0.13, 0.50), 0.55, 0.32, clearcoat=1.0)
-    m["glass"] = sc.material("szyba", (0.03, 0.05, 0.06), 0.0, 0.05, alpha=0.38, double=True)
+    m["paint"] = sc.material("lakier", (0.105, 0.160, 0.180), 0.55, 0.34, clearcoat=1.0)
+    m["glass"] = sc.material("szyba", (0.02, 0.035, 0.04), 0.0, 0.05, alpha=0.70, double=True)
     m["trim"] = sc.material("tworzywo", (0.018, 0.018, 0.02), 0.0, 0.72)
     m["gap"] = sc.material("szczelina", (0.004, 0.004, 0.005), 0.0, 0.9, double=True)
     m["chrome"] = sc.material("chrom", (0.9, 0.9, 0.92), 1.0, 0.12)
@@ -44,8 +40,8 @@ def materials(sc):
     m["cover"] = sc.material("kołpak", (0.62, 0.63, 0.65), 0.75, 0.33, double=True)
     m["dark"] = sc.material("ciemne", (0.008, 0.008, 0.009), 0.0, 0.85, double=True)
     m["capblue"] = sc.material("emblemat", (0.01, 0.03, 0.18), 0.3, 0.25)
-    m["cabin"] = sc.material("wnętrze", (0.10, 0.10, 0.11), 0.0, 0.9, double=True)
-    m["seat"] = sc.material("tapicerka", (0.16, 0.17, 0.19), 0.0, 0.95, double=True)
+    m["cabin"] = sc.material("wnętrze", (0.06, 0.06, 0.065), 0.0, 0.9, double=True)
+    m["seat"] = sc.material("tapicerka", (0.10, 0.105, 0.115), 0.0, 0.95, double=True)
     m["dash"] = sc.material("deska", (0.055, 0.055, 0.06), 0.0, 0.7, double=True)
     m["plate"] = sc.material("tablica", (0.9, 0.9, 0.88), 0.0, 0.45)
     m["plateblue"] = sc.material("tablica pas UE", (0.0, 0.05, 0.45), 0.0, 0.45)
@@ -55,117 +51,137 @@ def materials(sc):
 
 
 def landmarks():
-    rep = json.loads((HERE.parent / "reference" / "reconstruction.json").read_text())
+    rep = json.loads((REF / "reconstruction.json").read_text())
     return {n: np.array(q["xyz"]) for n, q in rep["points"].items()}
 
 
+def photo_features():
+    d = json.loads((REF / "photo_features.json").read_text())
+    polys = {n: Polygon(q["xv"]).buffer(0) for n, q in d["polygons"].items()}
+    lines = {n: np.array(q["xv"]) for n, q in d.get("lines", {}).items()}
+    return polys, lines, d["arches"]
+
+
 def regions(skin, lm):
-    """Obszary prawej połowy poszycia w (x, v). Zwraca słownik nazw -> wielokąt."""
-    L = lambda n: skin.locate(lm[n])
-    yz = skin.locate_yz
+    """Obszary prawej połowy poszycia w parametrach (x, v). Zwraca słownik nazwa -> wielokąt."""
+    body = skin.body
+    PF, LN, ARCH = photo_features()
+    XF, XR = body.u_max, body.u_min          # zakres parametru u (w czołach szerszy niż zakres x auta)
+    dom = box(XR, 0.0, XF, 5.0)
     R = {}
-    PF = photo_features()
-    from_photo = lambda n: Polygon(PF["polygons"][n]["xv"]).buffer(0) if n in PF["polygons"] else None
-    bf, bt, br = L("bpillar_belt_front"), L("bpillar_top_front"), L("bpillar_belt_rear")
-    rr, qt, st = L("reardoor_glass_rear_low"), L("quarter_glass_tip"), L("sail_tip")
-    wt, hr, tl = L("windshield_top_R"), L("hood_rear_R"), L("taillamp_low_inner_R")
-    VB, VT = 1.97, float(np.clip(bt[1], 1.04, 1.2))
-    rnd = lambda p, r=0.018: p.buffer(-r).buffer(r)
+    rnd = lambda p, r=0.012: p.buffer(-r).buffer(r)
 
-    R["glass_front_door"] = rnd(Polygon([(bf[0], VB), (st[0] - 0.10, VB), (st[0] - 0.10, VT + 0.04), (wt[0] - 0.03, VT), (bt[0], VT)]))
-    R["sail"] = Polygon([(st[0] - 0.10, VB), (st[0], VB), (st[0] - 0.10, VT + 0.07)])
-    R["glass_rear_door"] = rnd(Polygon([(br[0], VB), (br[0] + 0.03, VT), (-0.70, VT + 0.03), (rr[0] + 0.06, VT + 0.14), (rr[0], VB)]))
-    R["glass_quarter"] = rnd(Polygon([(rr[0] - 0.055, VB), (rr[0] - 0.055, VT + 0.17), ((rr[0] + qt[0]) / 2 - 0.02, VT + 0.29),
-                                      (qt[0] + 0.03, qt[1] - 0.11), (qt[0], qt[1]), (qt[0] + 0.035, VB), (rr[0] - 0.25, VB)]), 0.012)
-    outer = Polygon([(st[0] + 0.02, VB + 0.035), (st[0] - 0.10, VT - 0.005), (wt[0] - 0.01, VT - 0.045), (bt[0], VT - 0.045), (-0.70, VT - 0.015),
-                     (rr[0] + 0.05, VT + 0.095), ((rr[0] + qt[0]) / 2 - 0.03, VT + 0.24), (qt[0] - 0.035, qt[1] - 0.03), (qt[0] - 0.01, VB + 0.035)])
+    # --- szyby boczne: pełne obrysy ze zdjęcia FR
+    for n in ("glass_front_door", "glass_rear_door", "glass_quarter"):
+        R[n] = PF[n]
     glasses = shapely.unary_union([R["glass_front_door"], R["glass_rear_door"], R["glass_quarter"]])
-    R["dlo_frame"] = outer.difference(glasses).difference(R["sail"])
+    # czarne ramki i słupki między szybami: otoczka trzech szyb poszerzona o ramkę
+    R["dlo_frame"] = glasses.convex_hull.buffer(0.022).intersection(box(XR, 0.80, XF, 2.20)).difference(glasses)
 
-    R["windshield"] = rnd(Polygon([(wt[0] + 0.035, 0), (wt[0] + 0.02, 0.5), (wt[0] + 0.005, 0.90), (hr[0] - 0.05, 0.90),
-                                   (hr[0] + 0.05, 0.6), (hr[0] + 0.11, 0.3), (hr[0] + 0.12, 0), (hr[0] + 0.12, -0.2), (wt[0] + 0.035, -0.2)]), 0.02)
-    R["cowl"] = Polygon([(hr[0] + 0.12, 0), (hr[0] + 0.11, 0.3), (hr[0] + 0.05, 0.6), (hr[0] - 0.05, 0.90), (hr[0] - 0.045, 0.975),
-                         (hr[0] + 0.09, 0.65), (hr[0] + 0.16, 0.3), (hr[0] + 0.175, 0)]).difference(R["windshield"])
-    R["backlight"] = rnd(Polygon([(-1.648, -0.2), (-1.648, 0.80), (-1.75, 0.87), (tl[0] + 0.01, 0.86), (tl[0] - 0.03, 0.5),
-                                  (tl[0] - 0.035, 0), (tl[0] - 0.035, -0.2)]), 0.02)
-    R["chmsl"] = Polygon([(-1.632, 0), (-1.632, 0.27), (-1.606, 0.27), (-1.606, 0)])
-    R["taillamp"] = rnd(Polygon([tl, (tl[0], 0.935), (-1.76, 0.945), (-1.665, 0.90), (-1.63, 1.0), (-1.665, 1.25), (-1.76, 1.5),
-                                 (tl[0] + 0.03, tl[1] + 0.30)]).buffer(0), 0.012)
-    if from_photo("taillamp") is not None:
-        R["taillamp"] = from_photo("taillamp")       # obrys zmierzony na zdjęciu D
-    hi, gt, hl = L("headlamp_R_inner_low"), L("grille_top_R"), L("headlamp_R_rear_low")
-    R["headlamp"] = rnd(Polygon([hi, (gt[0] - 0.005, gt[1] + 0.06), (1.93, 1.03), (1.76, 1.03), (1.62, 1.22), (1.70, 1.62), (1.83, 2.15), hl,
-                                 ((hi[0] + hl[0]) / 2 + 0.02, (hi[1] + hl[1]) / 2)]).buffer(0), 0.012)
+    # --- szyba czołowa (BF) i podszybie
+    R["windshield"] = PF["windshield"].intersection(dom)
+    wb = R["windshield"].bounds
+    cowl = shapely.affinity.translate(R["windshield"], 0.075, 0.0).difference(R["windshield"]).intersection(box(wb[2] - 0.30, 0, wb[2] + 0.08, 1.75))
+    R["cowl"] = cowl.difference(R["windshield"].buffer(0.001))
 
-    if from_photo("headlamp") is not None:
-        R["headlamp"] = from_photo("headlamp")       # obrys zmierzony na zdjęciu A
-    g, gl = lm["grille_top_R"], lm["grille_low_R"]
-    R["grille"] = skin.poly_yz([(0, 0.705), (0.2, 0.70), (g[2], g[1]), (g[2] - 0.02, (g[1] + gl[1]) / 2), (gl[2], gl[1]), (0.15, 0.588), (0, 0.585)])
-    R["lower_grille"] = skin.poly_yz([(0, 0.40), (0.30, 0.40), (0.39, 0.39), (0.37, 0.315), (0.2, 0.30), (0, 0.295)])
-    fb = [lm[n] for n in ("fogbezel_TL", "fogbezel_TR", "fogbezel_BR", "fogbezel_BL")]
-    R["fog_bezel"] = skin.poly_yz([(p[2], p[1]) for p in fb], round_r=0.006)
-    if from_photo("fog_bezel") is not None:
-        R["fog_bezel"] = from_photo("fog_bezel")     # obrys zmierzony na zdjęciu A
-    R["fog_lamp"] = skin.disc(*yz(lm["fog_R"][1], lm["fog_R"][2]), 0.042)
-    rf = [lm[n] for n in ("rearfog_TL", "rearfog_TR", "rearfog_bottom")]
-    R["rear_fog"] = skin.poly_yz([(rf[0][2], rf[0][1]), (rf[1][2], rf[1][1]), (rf[1][2] - 0.02, rf[2][1] + 0.015), (rf[2][2], rf[2][1]),
-                                  (rf[0][2] + 0.03, rf[2][1] + 0.015)], front=False)
-    pt, pb = lm["plate_rear_top_R"], lm["plate_rear_bot_R"]
-    R["plate_recess"] = skin.poly_yz([(0, pt[1] + 0.03), (pt[2] + 0.05, pt[1] + 0.03), (pt[2] + 0.07, pb[1] - 0.03), (0, pb[1] - 0.03)], front=False)
-    tip = lm["bumperstrip_R_tip"]
-    y0, y1 = tip[1] - 0.035, tip[1] + 0.035
-    xs_tip = tip[0]
-    if from_photo("rear_strip") is not None:         # wysokość i koniec listwy ze zdjęcia D
-        c = np.asarray(from_photo("rear_strip").exterior.coords)
-        Sp = skin.body.point(c[:, 0], c[:, 1])
-        y0, y1 = np.percentile(Sp[:, 1], 12), np.percentile(Sp[:, 1], 88)
-        xs_tip = c[:, 0].max()
-    R["rear_strip"] = skin.region_where(lambda S, X, V: (X < xs_tip) & (S[..., 1] > y0) & (S[..., 1] < y1) & (V < 3.6))
-    R["repeater"] = skin.disc(*L("repeater"), 0.02)
-    fc = L("fuel_cap")
-    R["fuel_cap_gap"] = skin.disc(*fc, 0.086).difference(skin.disc(*fc, 0.082))
+    # --- tył: szyba (ER), spojler nad szybą, lampy (FR + ER)
+    bl = PF["backlight"].intersection(dom)
+    # krawędź spływu spojlera: miejsce największego załamania linii dachu w osi auta
+    xs = np.linspace(-1.80, -1.45, 141); yt = body.keys(xs)[:, 0, 1]
+    x_te = float(xs[np.argmin(np.gradient(np.gradient(yt, xs), xs))])
+    blb = bl.bounds
+    zmax_v = lambda x: 0.92
+    under = box(blb[0], 0.0, x_te + 0.11, 0.86)                    # szyba pod spojlerem, do zawiasów klapy
+    R["backlight"] = rnd(shapely.unary_union([bl, under.intersection(box(blb[0], 0, x_te + 0.11, blb[3]))]).intersection(dom), 0.006)
+    R["spoiler"] = box(x_te, 0.0, x_te + 0.20, 0.93)               # płat od krawędzi spływu w stronę dachu
+    R["chmsl"] = skin.region_where(lambda S, X, V: (X > x_te - 0.004) & (X < x_te + 0.028) & (np.abs(S[..., 2]) < 0.15) & (V < 1.0))
+    R["x_te"] = x_te
+    lamp = shapely.unary_union([PF["taillamp"], PF["taillamp_rear_face"]]).buffer(0.004).buffer(-0.004)
+    R["taillamp"] = lamp.intersection(dom)          # lampa ma pierwszeństwo przed szybą: jej obrys pochodzi z dwóch zdjęć (FR, ER)
+    if R["taillamp"].geom_type == "MultiPolygon":
+        R["taillamp"] = max(R["taillamp"].geoms, key=lambda g: g.area)
+    R["taillamp_clear"] = PF["taillamp_clear"].intersection(R["taillamp"].buffer(-0.004))
+    R["backlight"] = R["backlight"].difference(R["taillamp"].buffer(0.003))
 
-    # nadkola
-    for name, xc, key in (("arch_front", AXLE_X, "front"), ("arch_rear", -AXLE_X, "rear")):
-        a = PF["arches"].get(key, {"radius_m": 0.35, "center_y_m": 0.32})   # promień i środek łuku zmierzone na zdjęciach
+    # --- klapa: wnęka tablicy, listwa nad wnęką
+    R["plate_recess"] = PF["plate_recess"].intersection(dom)
+    R["plate_plane"] = (tuple(lm["plate_r_top_R"][:2]), tuple(lm["plate_r_bot_R"][:2]))     # (x, y) górnej i dolnej krawędzi tablicy
+    R["gate_bar"] = PF["gate_handle_bar"].intersection(dom).difference(R["plate_recess"])
+
+    # --- przód: reflektor, wloty, listwa, halogeny (BF)
+    R["headlamp"] = PF["headlamp"].intersection(dom)
+    R["grille"] = PF["grille"].intersection(dom)
+    R["chrome_strip"] = PF["chrome_strip"].intersection(dom).difference(R["grille"])
+    R["lower_grille"] = PF["lower_grille"].intersection(dom).difference(R["grille"].buffer(0.002))
+    R["fog_bezel"] = PF["fog_bezel"].intersection(dom)
+    R["fog_lamp"] = PF["fog_lamp"].intersection(R["fog_bezel"])
+    for n in ("headlamp", "fog_bezel"):
+        R[n] = R[n].difference(R["lower_grille"]).difference(R["grille"])
+
+    # --- zderzak tylny: lampy w zderzaku, czarna dolna część
+    R["rear_fog"] = PF["rear_fog"].intersection(dom)
+    R["fuel_flap"] = PF["fuel_flap"].intersection(dom)
+
+    # --- nadkola: łuk dobrany na zdjęciach (reference/outlines.json)
+    for name, xc, key in (("arch_front", AXLE, "front"), ("arch_rear", -AXLE, "rear")):
+        a = ARCH[key]
         R[name] = skin.region_where(lambda S, X, V, xc=xc, a=a: ((S[..., 0] - xc) ** 2 + (S[..., 1] - a["center_y_m"]) ** 2 < a["radius_m"] ** 2) & (V > 2.05) & (V < 4.6))
     arches = shapely.unary_union([R["arch_front"], R["arch_rear"]])
-    R["valance_front"] = skin.region_where(lambda S, X, V: (X > 1.60) & (S[..., 1] < 0.295) & (V > 2.5) & (V < 4.0)).difference(arches)
-    R["valance_rear"] = skin.region_where(lambda S, X, V: (X < -1.62) & (S[..., 1] < 0.405) & (V > 2.5) & (V < 4.0)).difference(arches).difference(R["rear_fog"])
-    R["underbody"] = box(X_REAR, 4.0, X_FRONT, 5.2).difference(arches)
+    # czarna wstawka u dołu zderzaka tylnego: tylko środek, między lampami (jak na egzemplarzu A)
+    # dolna wstawka zderzaka: górna krawędź i zaokrąglone końce z rzutu zdjęcia ER na czoło (y = 0,41 m do z = 0,45 m, koniec przy z = 0,565 m)
+    ins_top = lambda z: np.where(z < 0.45, 0.41, 0.41 - (z - 0.45) / 0.115 * 0.09)
+    R["valance_rear"] = skin.region_where(lambda S, X, V: (S[..., 0] < -1.9) & (S[..., 1] < ins_top(S[..., 2])) & (S[..., 2] < 0.565)).difference(R["rear_fog"].buffer(0.004))
+    caps = [Polygon([(c.u_end, -0.3), (float(c.seam(0.0)), -0.3)] + [(float(c.seam(v)), float(v)) for v in np.linspace(0, 5, 101)] + [(float(c.seam(5.0)), 5.3), (c.u_end, 5.3)])
+            for c in body.caps]
+    R["caps"] = shapely.unary_union(caps) if caps else Polygon()
+    # Pod dolną krawędzią czoła tabele opisują prawie poziomy spód zderzaka, który wystawałby spod czoła jak taca.
+    # Ten pas jest wycinany; zamyka go płaski spód poprowadzony od dolnej krawędzi czoła (add_skin).
+    trays = []
+    for c in body.caps:
+        vv = np.linspace(2.5, 5.0, 251); us = c.seam(vv)
+        m = np.abs(us - c.plane) > 0.004
+        if m.any():
+            va = vv[m][0]; vq = vv[vv >= va]; uq = c.seam(vq)
+            trays.append(Polygon([(float(u), float(v)) for u, v in zip(uq, vq)] + [(float(uq[-1]), 5.3), (c.plane, 5.3), (c.plane, float(va))]).buffer(0))
+    R["trays"] = shapely.unary_union(trays) if trays else Polygon()
+    R["underbody"] = box(XR, 4.0, XF, 5.2).difference(arches).difference(R["lower_grille"]).difference(R["caps"]).difference(R["trays"])     # w czołach (u, v) to siatka biegunowa
 
-    # szczeliny (linie podziału blach)
-    d1, dg, d3 = L("door1_front_bottom"), L("doorgap_bottom"), L("reardoor_rear_bottom")
-    lines = {
-        "hood_side": [(hr[0] - 0.045, 0.992), (1.40, 1.0), (1.76, 1.0)],
-        "hood_front": [(gt[0] - 0.005, gt[1] + 0.02), yz(0.712, 0.2), yz(0.716, 0.0), (yz(0.716, 0.0)[0], -0.1)],
-        "door_front": [(st[0] + 0.004, VB + 0.03), (st[0] - 0.03, 2.3), ((st[0] + d1[0]) / 2, 3.0), d1],
-        "door_b": [(bf[0] - 0.085, VB + 0.03), (dg[0], 2.8), dg],
-        "door_rear": [(rr[0] - 0.028, VB + 0.03), (rr[0] - 0.028, 2.45), (rr[0] + 0.04, 2.9), (rr[0] + 0.12, 3.3), d3],
-        "door_bottom_1": [d1, dg], "door_bottom_2": [dg, d3],
-        "gate_bottom": [yz(0.725, 0.585, False), yz(0.712, 0.3, False), yz(0.708, 0.0, False), (yz(0.708, 0.0, False)[0], -0.1)],
-    }
-    gaps = [skin.strip(p, 0.005) for p in lines.values()] + [R["fuel_cap_gap"]]
-    R["gaps"] = shapely.unary_union(gaps)
-
-    # listwy boczne (wystają ponad poszycie, nie wycinają lakieru)
-    sf, sr = L("strip_front_end"), L("strip_rear_end")
-    vline = lambda x: sf[1] + (sr[1] - sf[1]) * (x - sf[0]) / (sr[0] - sf[0])
-    xb = dg[0]
-    R["moulding_front"] = skin.strip([(sf[0], vline(sf[0])), (xb + 0.035, vline(xb + 0.035))], 0.036)
-    R["moulding_rear"] = skin.strip([(xb - 0.035, vline(xb - 0.035)), (sr[0], vline(sr[0]))], 0.036)
-    gs = lm["gate_strip_R"]
-    R["gate_strip"] = skin.poly_yz([(0, gs[1] + 0.02), (gs[2], gs[1] + 0.017), (gs[2], gs[1] - 0.02), (0, gs[1] - 0.018)], front=False)
+    # --- szczeliny (linie podziału blach)
+    strips = []
+    for n in ("door_front_edge", "door_b_gap", "door_rear_edge", "door_bottom"):
+        strips.append(skin.strip(LN[n], 0.005))
+    # szczelina klapy: boki i dół obrysu ze zdjęcia. Obrys jest zamknięty wzdłuż osi auta i (umownie) wzdłuż dołu szyby;
+    # te dwa odcinki nie są szczeliną. Ciąg punktów jest dzielony tam, gdzie kolejne punkty leżą daleko od siebie.
+    go = PF["gate_outline"].intersection(dom)
+    ring = np.asarray(shapely.segmentize(go.exterior, 0.02).coords)[:-1]
+    S3 = body.point(ring[:, 0], np.clip(ring[:, 1], 0, 5))
+    keep = (S3[:, 2] > 0.012) & (S3[:, 1] < 1.02)
+    k0 = int(np.argmin(keep)) if not keep.all() else 0           # zacznij od punktu odrzuconego, żeby ciągi nie zawijały się przez początek
+    order = np.roll(np.arange(len(ring)), -k0)
+    piece = []
+    for k in list(order) + [None]:
+        if k is not None and keep[k] and (not piece or np.linalg.norm(S3[k] - S3[piece[-1]]) < 0.08):
+            piece.append(k)
+            continue
+        if len(piece) > 3:
+            strips.append(skin.strip(ring[piece], 0.005))
+        piece = [k] if (k is not None and keep[k]) else []
+    fl = R["fuel_flap"]
+    strips.append(fl.difference(fl.buffer(-0.004)))
+    # maska: krawędź boczna od podszybia do reflektora
+    hb = R["headlamp"].bounds
+    hl_top = min(np.asarray(R["headlamp"].exterior.coords), key=lambda p: p[1])
+    strips.append(skin.strip([(wb[2] + 0.02, 1.02), (1.35, 0.99), (hl_top[0], hl_top[1])], 0.005))
+    R["gaps"] = shapely.unary_union([s for s in strips if not s.is_empty]).intersection(dom)
+    R["tow_cover_gap"] = PF["tow_cover"].intersection(dom)
     return R
-
-
-RIGHT_ONLY = {"rear_fog", "fuel_cap_gap"}
 
 
 def add_skin(sc, M, skin, R, side):
     s = "R" if side > 0 else "L"
+    body = skin.body
     mesh, wall = skin.mesh, skin.wall
-    domain = box(X_REAR, 0.0, X_FRONT, 5.0)
+    domain = box(body.u_min, 0.0, body.u_max, 5.0)
     clip = lambda p: p.intersection(domain)
 
     def put(node, mat, poly, offset=0.0):
@@ -176,57 +192,102 @@ def add_skin(sc, M, skin, R, side):
         P, N, T = wall(clip(poly), side, d0, d1)
         sc.add(node, mat, P, N, T)
 
-    cut = []   # wszystko, co nie jest lakierem
-    use = lambda n: (side > 0 or n not in RIGHT_ONLY) and n in R and not R[n].is_empty
-    gaps = R["gaps"] if side > 0 else R["gaps"].difference(R["fuel_cap_gap"])
+    cut = []
+    x_te = R["x_te"]
 
-    # szyby: tafla cofnięta o 5 mm, wąska ścianka uszczelki
-    for n in ("windshield", "backlight", "glass_front_door", "glass_rear_door", "glass_quarter"):
+    # szyby: tafla cofnięta, wąska ścianka uszczelki
+    for n in ("windshield", "glass_front_door", "glass_rear_door", "glass_quarter"):
         put(f"Glass.{n}.{s}", M["glass"], R[n], -0.005); rim(f"Trim.seal.{s}", M["trim"], R[n], 0.0, -0.006); cut.append(R[n])
-    for n in ("dlo_frame", "sail", "cowl"):
+    # szyba tylna schodzi pod spojler: im bliżej dachu, tym głębiej pod poszyciem
+    deep = lambda x, v: -0.006 - 0.30 * np.clip(x - (x_te - 0.02), 0.0, 0.14)
+    put(f"Glass.backlight.{s}", M["glass"], R["backlight"], deep); rim(f"Trim.seal.{s}", M["trim"], R["backlight"].difference(R["spoiler"]), 0.0, -0.007)
+    cut.append(R["backlight"])
+    for n in ("dlo_frame", "cowl"):
         put(f"Trim.{n}.{s}", M["trim"], R[n], -0.001); cut.append(R[n])
 
-    # reflektor: klosz równo z poszyciem, za nim misa odbłyśnika z dwiema wnękami
-    hp = R["headlamp"]
-    put(f"Lamp.Head.{s}", M["lens"], hp); rim(f"Lamp.Head.{s}", M["trim"], hp, 0.0, -0.05); cut.append(hp)
-    c = np.array(hp.centroid.coords[0])
-    bowl = lambda x, v: -0.05 - 0.04 * np.exp(-(((x - c[0] - 0.07) / 0.06) ** 2 + ((v - c[1] + 0.05) / 0.22) ** 2)) \
-                              - 0.04 * np.exp(-(((x - c[0] + 0.07) / 0.06) ** 2 + ((v - c[1] - 0.1) / 0.22) ** 2))
-    put(f"Lamp.Head.{s}", M["reflector"], hp, bowl)
-    # lampa tylna
-    tp = R["taillamp"]
-    put(f"Lamp.Tail.{s}", M["red"], tp); rim(f"Lamp.Tail.{s}", M["trim"], tp, 0.0, -0.03); put(f"Lamp.Tail.{s}", M["reflector"], tp, -0.03); cut.append(tp)
-    put(f"Lamp.Chmsl.{s}", M["red"], R["chmsl"]); cut.append(R["chmsl"])
-    put(f"Lamp.Repeater.{s}", M["white"], R["repeater"], 0.004); rim(f"Lamp.Repeater.{s}", M["white"], R["repeater"], 0.0, 0.004); cut.append(R["repeater"])
-    if use("rear_fog"):
-        rp = R["rear_fog"]
-        put("Lamp.RearFog", M["red"], rp); rim("Lamp.RearFog", M["trim"], rp, 0.0, -0.025); put("Lamp.RearFog", M["reflector"], rp, -0.025); cut.append(rp)
+    # spojler dachowy: osobny węzeł. Płat górny, ścianka spływu nad szybą i spód.
+    sp = R["spoiler"]
+    put("Spoiler", M["paint"], sp.difference(R["chmsl"]), 0.0)
+    edge = box(x_te - 0.004, 0.0, x_te + 0.004, 0.93)
+    put("Spoiler", M["paint"], edge.difference(R["chmsl"]), lambda x, v: -0.0005 - 0.0 * x)
+    rim("Spoiler", M["trim"], box(x_te, -0.2, x_te + 0.20, 0.93), 0.0, -0.045)
+    put("Spoiler", M["dark"], box(x_te, 0.0, x_te + 0.13, 0.93), lambda x, v: -0.006 - 0.28 * np.clip(x - x_te, 0.0, 0.13))
+    put(f"Lamp.Chmsl.{s}", M["red"], R["chmsl"], 0.001)
+    cut.append(sp)
 
-    # wloty: wnęka 35 mm, w niej żebra
-    for n, depth in (("grille", 0.035), ("lower_grille", 0.045)):
+    # reflektor: klosz równo z poszyciem, za nim misa odbłyśnika z dwiema wnękami i kierunkowskaz przy kracie
+    hp = R["headlamp"]
+    put(f"Lamp.Head.{s}", M["lens"], hp); rim(f"Lamp.Head.{s}", M["trim"], hp, 0.0, -0.06); cut.append(hp)
+    c = np.array(hp.centroid.coords[0]); hb = hp.bounds
+    bowl = lambda x, v: -0.05 - 0.05 * np.exp(-(((x - c[0] - 0.10) / 0.07) ** 2 + ((v - c[1] + 0.10) / 0.25) ** 2)) \
+                              - 0.05 * np.exp(-(((x - c[0] + 0.06) / 0.07) ** 2 + ((v - c[1] - 0.10) / 0.25) ** 2))
+    put(f"Lamp.Head.{s}", M["reflector"], hp, bowl)
+    ind = hp.intersection(box(hb[2] - 0.14, hb[1], hb[2], c[1] + 0.25)).buffer(-0.012)
+    if not ind.is_empty:
+        put(f"Lamp.Head.{s}", M["amber"], ind, -0.03)
+
+    # lampa tylna: czerwony klosz, bezbarwna wstawka, odbłyśnik w głębi
+    tp, tc = R["taillamp"], R["taillamp_clear"]
+    put(f"Lamp.Tail.{s}", M["red"], tp.difference(tc)); put(f"Lamp.Tail.{s}", M["lens"], tc)
+    rim(f"Lamp.Tail.{s}", M["trim"], tp, 0.0, -0.03); put(f"Lamp.Tail.{s}", M["reflector"], tp, -0.03); cut.append(tp)
+
+    # lampy w zderzaku: lewa przeciwmgielna (czerwona), prawa cofania (bezbarwny środek w czerwonej ramce)
+    rp = R["rear_fog"]
+    if side < 0:
+        put("Lamp.RearFog", M["red"], rp)
+    else:
+        inner = rp.buffer(-0.012)
+        put("Lamp.Reverse", M["red"], rp.difference(inner)); put("Lamp.Reverse", M["lens"], inner)
+    node = "Lamp.RearFog" if side < 0 else "Lamp.Reverse"
+    rim(node, M["trim"], rp, 0.0, -0.025); put(node, M["reflector"], rp, -0.025); cut.append(rp)
+
+    # wloty: wnęka, w niej żebra (details.grilles)
+    for n, depth in (("grille", 0.04), ("lower_grille", 0.05)):
         put(f"Trim.{n}.{s}", M["dark"], R[n], -depth); rim(f"Trim.{n}.{s}", M["trim"], R[n], 0.0, -depth); cut.append(R[n])
-    rim(f"Trim.grille_frame.{s}", M["chrome"], R["grille"], 0.004, -0.004)
-    ring = R["grille"].difference(R["grille"].buffer(-0.0035))
-    put(f"Trim.grille_frame.{s}", M["chrome"], ring, 0.004)
+    put(f"Trim.chrome_strip.{s}", M["chrome"], R["chrome_strip"], 0.006); rim(f"Trim.chrome_strip.{s}", M["chrome"], R["chrome_strip"], 0.0, 0.006)
+    cut.append(R["chrome_strip"])
     fbz = R["fog_bezel"].difference(R["fog_lamp"])
     put(f"Trim.fog_bezel.{s}", M["trim"], fbz, -0.012); rim(f"Trim.fog_bezel.{s}", M["trim"], R["fog_bezel"], 0.0, -0.012); cut.append(R["fog_bezel"])
     put(f"Lamp.Fog.{s}", M["lens"], R["fog_lamp"], -0.014); put(f"Lamp.Fog.{s}", M["reflector"], R["fog_lamp"], lambda x, v: -0.06 + 0 * x)
-    rim(f"Lamp.Fog.{s}", M["reflector"], R["fog_lamp"], -0.012, -0.06)
+    rim(f"Lamp.Fog.{s}", M["chrome"], R["fog_lamp"], -0.010, -0.06)
 
-    put(f"Trim.rear_strip.{s}", M["trim"], R["rear_strip"], 0.004); rim(f"Trim.rear_strip.{s}", M["trim"], R["rear_strip"], 0.0, 0.004); cut.append(R["rear_strip"])
-    for n in ("valance_front", "valance_rear"):
-        put(f"Trim.{n}.{s}", M["trim"], R[n]); cut.append(R[n])
+    # klapa: wnęka tablicy (lakierowana, cofnięta), listwa nad wnęką (wystaje)
+    pr = R["plate_recess"]
+    (xt, yt), (xb, yb) = R["plate_plane"]
+
+    def recess(x, v):
+        # dno wnęki jest płaszczyzną równoległą do tablicy (położenie tablicy zmierzone na zdjęciach), 10 mm przed jej licem
+        S = body.point(x, v, side); N = body.normal(x, v, side)
+        floor = xb + (S[..., 1] - yb) * (xt - xb) / (yt - yb) + 0.010
+        return np.minimum((floor - S[..., 0]) / np.minimum(N[..., 0], -0.3), -0.003)
+
+    put("Body", M["paint"], pr, recess); rim("Body", M["paint"], pr, 0.0, recess); cut.append(pr)
+    bar = R["gate_bar"]                      # listwa z uchwytem nad wnęką: obrys ze zdjęcia jako cienka szczelina
+    bar_line = bar.difference(bar.buffer(-0.0025))
+    put(f"Trim.gaps.{s}", M["gap"], bar_line, -0.002); cut.append(bar_line)
+
+    put(f"Trim.valance_rear.{s}", M["trim"], R["valance_rear"]); cut.append(R["valance_rear"])
+    cut.append(R["trays"])
+    for c in body.caps:                      # płaski spód od dolnej krawędzi czoła do przekroju szwu
+        vv = np.linspace(2.5, 5.0, 126); us = c.seam(vv); m = np.abs(us - c.plane) > 0.004
+        if m.sum() > 2:
+            A = body.point(us[m], vv[m], side); B = A.copy(); B[:, 0] = c.plane
+            n = len(A); P = np.vstack([A, B]); k = np.arange(n - 1)
+            T = np.concatenate([np.stack([k, k + 1, k + n], 1), np.stack([k + 1, k + n + 1, k + n], 1)])
+            Nn = np.tile([0.0, -1.0, 0.0], (2 * n, 1))
+            sc.add(f"Underbody.{s}", M["dark"], P, Nn, T)
     put(f"Underbody.{s}", M["dark"], R["underbody"]); cut.append(R["underbody"])
-    put(f"Trim.gaps.{s}", M["gap"], gaps, -0.006); cut.append(gaps)
+    gaps = R["gaps"] if side > 0 else R["gaps"].difference(R["fuel_flap"].buffer(0.003))
+    if side > 0:
+        tc_ = R["tow_cover_gap"]
+        gaps = shapely.unary_union([gaps, tc_.difference(tc_.buffer(-0.002))])
+    put(f"Trim.gaps.{s}", M["gap"], gaps, -0.003); rim(f"Trim.gaps.{s}", M["gap"], gaps, 0.0, -0.003); cut.append(gaps)
     for n in ("arch_front", "arch_rear"):
         cut.append(R[n])
         details.arch_liner(sc, M, skin, clip(R[n]), side, f"Trim.{n}.{s}")
 
-    paint = domain.difference(shapely.unary_union(cut))
+    paint = domain.difference(shapely.unary_union([c_ for c_ in cut if not c_.is_empty]))
     put("Body", M["paint"], paint)
-    # listwy i klamka klapy: lakierowane, wystają
-    for n, h in (("moulding_front", 0.003), ("moulding_rear", 0.003), ("gate_strip", 0.014)):
-        put("Body", M["paint"], R[n], h); rim("Body", M["paint"], R[n], 0.0, h)
 
 
 def build(path):
@@ -240,8 +301,8 @@ def build(path):
         add_skin(sc, M, skin, R, side)
     details.wheels(sc, M)
     details.exterior(sc, M, skin, lm, R)
-    details.plates(sc, M, skin, lm)
-    details.interior(sc, M, skin, lm)
+    details.plates(sc, M, skin, lm, R)
+    details.interior(sc, M, skin, lm, R)
     sc.save(path)
     return sc
 

@@ -1,47 +1,173 @@
 {
- "A": {
-  "photo": "blau_front",
-  "width_px": 2513,
-  "calibration_fit_rmse_px": 2.15,
-  "calibration_validation_rmse_px": 4.09,
-  "iou": 0.9838,
-  "outline_mean_px": 5.7,
-  "outline_p95_px": 14.0
- },
- "B": {
-  "photo": "blau_front1",
-  "width_px": 2518,
-  "calibration_fit_rmse_px": 2.82,
-  "calibration_validation_rmse_px": 7.26,
-  "iou": 0.9832,
-  "outline_mean_px": 5.7,
-  "outline_p95_px": 15.8
- },
- "C": {
-  "photo": "blau_rear",
-  "width_px": 2332,
-  "calibration_fit_rmse_px": 4.51,
-  "calibration_validation_rmse_px": 3.23,
-  "iou": 0.9652,
-  "outline_mean_px": 12.7,
-  "outline_p95_px": 40.5
- },
- "D": {
-  "photo": "blau_rear1",
-  "width_px": 2532,
-  "calibration_fit_rmse_px": 4.56,
-  "calibration_validation_rmse_px": 3.3,
-  "iou": 0.9663,
-  "outline_mean_px": 12.5,
-  "outline_p95_px": 41.8
- },
- "E": {
-  "photo": "grau_front_left",
-  "width_px": 960,
-  "calibration_fit_rmse_px": 4.04,
-  "calibration_validation_rmse_px": 5.39,
-  "iou": 0.9659,
-  "outline_mean_px": 5.1,
-  "outline_p95_px": 11.4
+ "note": "IoU i odleg\u0142o\u015bci obrys\u00f3w (px zdj\u0119cia) z `cmt compare`: maska zdj\u0119cia (isnet) vs maska renderu WebGL docs/focus.glb z kamery zdj\u0119cia.",
+ "views": {
+  "BF": {
+   "role": "dopasowanie (wzorzec B, prz\u00f3d)",
+   "report": {
+    "iou": 0.9838953693661551,
+    "ref_to_model_px": {
+     "count": 9651,
+     "mean": 7.172818067912993,
+     "rmse": 10.636796327870966,
+     "p95": 19.824211557251267,
+     "max": 69.52697318307479
+    },
+    "model_to_ref_px": {
+     "count": 9971,
+     "mean": 8.838337478162362,
+     "rmse": 15.500191683733275,
+     "p95": 27.486346709943586,
+     "max": 87.0
+    },
+    "combined_px": {
+     "count": 19622,
+     "mean": 8.019158606063867,
+     "rmse": 13.331736390623448,
+     "p95": 22.79691148175918,
+     "max": 87.0
+    },
+    "max_directional_p95_px": 27.486346709943586
+   }
+  },
+  "AF": {
+   "role": "dopasowanie (auto A, prz\u00f3d)",
+   "report": {
+    "iou": 0.9768122840872954,
+    "ref_to_model_px": {
+     "count": 7040,
+     "mean": 7.651458308954136,
+     "rmse": 10.893903372153536,
+     "p95": 22.80350850198276,
+     "max": 47.853944456021594
+    },
+    "model_to_ref_px": {
+     "count": 7167,
+     "mean": 8.763162818873772,
+     "rmse": 13.601721835536388,
+     "p95": 31.016124838541646,
+     "max": 66.52818951391959
+    },
+    "combined_px": {
+     "count": 14207,
+     "mean": 8.212279469128278,
+     "rmse": 12.33444173342852,
+     "p95": 28.284271247461902,
+     "max": 66.52818951391959
+    },
+    "max_directional_p95_px": 31.016124838541646
+   }
+  },
+  "AR": {
+   "role": "dopasowanie (auto A, ty\u0142)",
+   "report": {
+    "iou": 0.9752981882110953,
+    "ref_to_model_px": {
+     "count": 6330,
+     "mean": 6.590984209912175,
+     "rmse": 8.79705357825947,
+     "p95": 16.893374576407922,
+     "max": 43.174066289845804
+    },
+    "model_to_ref_px": {
+     "count": 6464,
+     "mean": 7.235766573635349,
+     "rmse": 10.608446627639937,
+     "p95": 18.576777289265312,
+     "max": 67.08203932499369
+    },
+    "combined_px": {
+     "count": 12794,
+     "mean": 6.916752007247379,
+     "rmse": 9.754369559142528,
+     "p95": 17.72004514666935,
+     "max": 67.08203932499369
+    },
+    "max_directional_p95_px": 18.576777289265312
+   }
+  },
+  "FR": {
+   "role": "dopasowanie (auto F, ty\u0142 z boku)",
+   "report": {
+    "iou": 0.9675978186450666,
+    "ref_to_model_px": {
+     "count": 6581,
+     "mean": 8.68868444120986,
+     "rmse": 12.70960712833535,
+     "p95": 29.017236257093817,
+     "max": 57.48912940721924
+    },
+    "model_to_ref_px": {
+     "count": 6679,
+     "mean": 9.22311503062764,
+     "rmse": 13.87729901883261,
+     "p95": 33.13608305156178,
+     "max": 71.25307010929424
+    },
+    "combined_px": {
+     "count": 13260,
+     "mean": 8.957874630253704,
+     "rmse": 13.310578244864859,
+     "p95": 31.0,
+     "max": 71.25307010929424
+    },
+    "max_directional_p95_px": 33.13608305156178
+   }
+  },
+  "ER": {
+   "role": "dopasowanie, tylko g\u00f3rny obrys (auto wystawowe E, ty\u0142)",
+   "report": {
+    "iou": 0.9553781966439993,
+    "ref_to_model_px": {
+     "count": 4515,
+     "mean": 7.90556025510877,
+     "rmse": 13.963090088814509,
+     "p95": 34.655446902326915,
+     "max": 45.880278987817846
+    },
+    "model_to_ref_px": {
+     "count": 4229,
+     "mean": 6.795350294611599,
+     "rmse": 12.633266896964948,
+     "p95": 33.94112549695428,
+     "max": 47.0
+    },
+    "combined_px": {
+     "count": 8744,
+     "mean": 7.368611727782312,
+     "rmse": 13.336494173983619,
+     "p95": 34.20526275297414,
+     "max": 47.0
+    },
+    "max_directional_p95_px": 34.655446902326915
+   }
+  },
+  "BR": {
+   "role": "KONTROLA: zdj\u0119cie od\u0142o\u017cone (wzorzec B, ty\u0142)",
+   "report": {
+    "iou": 0.977132405786142,
+    "ref_to_model_px": {
+     "count": 10328,
+     "mean": 10.165510110711425,
+     "rmse": 14.719360251985494,
+     "p95": 33.32935414577844,
+     "max": 47.0
+    },
+    "model_to_ref_px": {
+     "count": 10872,
+     "mean": 12.320727497362672,
+     "rmse": 20.14530777408799,
+     "p95": 38.0,
+     "max": 132.06059215375342
+    },
+    "combined_px": {
+     "count": 21200,
+     "mean": 11.270770649752574,
+     "rmse": 17.71083374873898,
+     "p95": 35.35533905932738,
+     "max": 132.06059215375342
+    },
+    "max_directional_p95_px": 38.0
+   }
+  }
  }
 }

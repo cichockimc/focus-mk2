@@ -1,0 +1,425 @@
+{
+ "note": "Punkty czo\u0142a auta z symetrii na pojedynczych zdj\u0119ciach (tools/sym_points.py). xyz w metrach, z >= 0.",
+ "points": [
+  {
+   "view": "ER+AR",
+   "name": "gate_gap_corner",
+   "xyz": [
+    -1.9478,
+    0.7196,
+    0.6445
+   ],
+   "rms_px": 0.33
+  },
+  {
+   "view": "ER+AR",
+   "name": "shelf_joint",
+   "xyz": [
+    -1.8396,
+    0.7253,
+    0.785
+   ],
+   "rms_px": 0.86
+  },
+  {
+   "view": "ER+AR",
+   "name": "reflector_inner_bottom",
+   "xyz": [
+    -1.9901,
+    0.3963,
+    0.628
+   ],
+   "rms_px": 5.14
+  },
+  {
+   "view": "ER+AR",
+   "name": "reflector_outer_bottom",
+   "xyz": [
+    -1.8781,
+    0.3936,
+    0.745
+   ],
+   "rms_px": 7.86
+  },
+  {
+   "view": "ER+AR",
+   "name": "gate_gap_side#0",
+   "xyz": [
+    -1.9398,
+    1.0268,
+    0.6331
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "gate_gap_side#1",
+   "xyz": [
+    -1.9513,
+    0.9792,
+    0.6389
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "gate_gap_side#2",
+   "xyz": [
+    -1.9542,
+    0.9316,
+    0.6413
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "gate_gap_side#3",
+   "xyz": [
+    -1.9552,
+    0.8839,
+    0.6436
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "gate_gap_side#4",
+   "xyz": [
+    -1.9558,
+    0.8363,
+    0.6455
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "gate_gap_side#5",
+   "xyz": [
+    -1.9565,
+    0.7886,
+    0.6465
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "gate_gap_side#6",
+   "xyz": [
+    -1.9556,
+    0.7409,
+    0.6473
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "bumper_shelf_arc#0",
+   "xyz": [
+    -1.8387,
+    0.7222,
+    0.784
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "bumper_shelf_arc#1",
+   "xyz": [
+    -1.8389,
+    0.7131,
+    0.7823
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "bumper_shelf_arc#2",
+   "xyz": [
+    -1.8392,
+    0.7039,
+    0.7805
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "bumper_shelf_arc#3",
+   "xyz": [
+    -1.8424,
+    0.6952,
+    0.7777
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "bumper_shelf_arc#4",
+   "xyz": [
+    -1.8457,
+    0.6866,
+    0.7749
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "bumper_shelf_arc#5",
+   "xyz": [
+    -1.8529,
+    0.6783,
+    0.7721
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER+AR",
+   "name": "bumper_shelf_arc#6",
+   "xyz": [
+    -1.8595,
+    0.6704,
+    0.7682
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER",
+   "name": "handle_bar_top",
+   "xyz": [
+    -2.0337,
+    0.944,
+    0.4852
+   ],
+   "rms_px": 2.79
+  },
+  {
+   "view": "ER",
+   "name": "handle_bar_bottom",
+   "xyz": [
+    -2.0467,
+    0.8852,
+    0.4442
+   ],
+   "rms_px": 1.34
+  },
+  {
+   "view": "ER",
+   "name": "recess_bottom",
+   "xyz": [
+    -2.0668,
+    0.7338,
+    0.2895
+   ],
+   "rms_px": 0.93
+  },
+  {
+   "view": "ER",
+   "name": "plate_show_top",
+   "xyz": [
+    -2.053,
+    0.8526,
+    0.2691
+   ],
+   "rms_px": 1.74
+  },
+  {
+   "view": "ER",
+   "name": "plate_show_bottom",
+   "xyz": [
+    -2.06,
+    0.7457,
+    0.2689
+   ],
+   "rms_px": 0.59
+  },
+  {
+   "view": "ER",
+   "name": "recess_side#0",
+   "xyz": [
+    -2.0426,
+    0.8717,
+    0.4311
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER",
+   "name": "recess_side#1",
+   "xyz": [
+    -2.047,
+    0.8509,
+    0.4097
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER",
+   "name": "recess_side#2",
+   "xyz": [
+    -2.0514,
+    0.8301,
+    0.3883
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER",
+   "name": "recess_side#3",
+   "xyz": [
+    -2.0557,
+    0.8094,
+    0.3668
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER",
+   "name": "recess_side#4",
+   "xyz": [
+    -2.0601,
+    0.7886,
+    0.3454
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER",
+   "name": "recess_side#5",
+   "xyz": [
+    -2.0645,
+    0.7678,
+    0.3239
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "ER",
+   "name": "recess_side#6",
+   "xyz": [
+    -2.0688,
+    0.747,
+    0.3025
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "BF",
+   "name": "chrome_tip",
+   "xyz": [
+    2.0842,
+    0.7607,
+    0.4196
+   ],
+   "rms_px": 0.37
+  },
+  {
+   "view": "BF",
+   "name": "headlamp_inner_low_tip",
+   "xyz": [
+    2.1271,
+    0.6588,
+    0.4333
+   ],
+   "rms_px": 2.52
+  },
+  {
+   "view": "BF",
+   "name": "grille_bottom_corner",
+   "xyz": [
+    2.1489,
+    0.6688,
+    0.3424
+   ],
+   "rms_px": 0.33
+  },
+  {
+   "view": "BF",
+   "name": "plate_top",
+   "xyz": [
+    2.2071,
+    0.5401,
+    0.2598
+   ],
+   "rms_px": 0.19
+  },
+  {
+   "view": "BF",
+   "name": "plate_bottom",
+   "xyz": [
+    2.211,
+    0.4179,
+    0.2621
+   ],
+   "rms_px": 2.43
+  },
+  {
+   "view": "BF",
+   "name": "lower_grille_side#0",
+   "xyz": [
+    2.1981,
+    0.5573,
+    0.3511
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "BF",
+   "name": "lower_grille_side#1",
+   "xyz": [
+    2.1976,
+    0.5347,
+    0.3834
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "BF",
+   "name": "lower_grille_side#2",
+   "xyz": [
+    2.1913,
+    0.5081,
+    0.4103
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "BF",
+   "name": "lower_grille_side#3",
+   "xyz": [
+    2.185,
+    0.4816,
+    0.4371
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "BF",
+   "name": "lower_grille_side#4",
+   "xyz": [
+    2.1707,
+    0.4547,
+    0.4613
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "BF",
+   "name": "lower_grille_side#5",
+   "xyz": [
+    2.1556,
+    0.4266,
+    0.4843
+   ],
+   "rms_px": 0.0
+  },
+  {
+   "view": "BF",
+   "name": "lower_grille_side#6",
+   "xyz": [
+    2.1376,
+    0.3958,
+    0.5041
+   ],
+   "rms_px": 0.0
+  }
+ ]
+}

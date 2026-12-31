@@ -1,21 +1,134 @@
 {
- "note": "Wymiary Forda Focusa II 5d (DA3) przed liftem z niezależnych źródeł. Wartości w mm.",
+ "note": "Wymiary Forda Focusa II (DA3) 5d po liftingu (produkcja 02/2008-2011) z niezależnych źródeł. Wartości w mm. Pole conflict: wartość z innego źródła, która nie zgadza się z przyjętą; pole measured: pomiar na zdjęciach z tego repozytorium.",
  "values": {
-  "length":         {"mm": 4342, "sources": ["astra-ch", "ford-td-2005", "samar"]},
-  "width":          {"mm": 1840, "sources": ["astra-ch", "ford-td-2005", "samar"]},
-  "width_mirrors":  {"mm": 1991, "sources": ["ford-td-2005", "samar"]},
-  "wheelbase":      {"mm": 2640, "sources": ["astra-ch", "ford-td-2005", "samar"]},
-  "track_front":    {"mm": 1535, "sources": ["ford-td-2005", "autocentrum"]},
-  "track_rear":     {"mm": 1531, "sources": ["ford-td-2005", "autocentrum"]},
-  "overhang_front": {"mm": 871,  "sources": ["samar"], "note": "Jedno źródło. 871 + 2640 + 833 = 4344, czyli 2 mm więcej niż długość 4342."},
-  "overhang_rear":  {"mm": 833,  "sources": ["samar"]},
-  "height":         {"mm": 1454, "sources": ["astra-ch"], "conflict": {"mm": 1497, "sources": ["ford-td-2005", "samar", "autocentrum"]},
-                     "note": "Źródła podają 1454 (szwajcarska homologacja typu) albo 1497 (dane Forda). Pomiar na zdjęciach rozstrzyga, patrz reference/README.md."}
+  "length": {
+   "mm": 4337,
+   "sources": [
+    "adac",
+    "autoscout",
+    "honestjohn"
+   ],
+   "note": "L'argus podaje 4,34 m (zaokrąglenie)."
+  },
+  "width": {
+   "mm": 1839,
+   "sources": [
+    "adac",
+    "autoscout",
+    "honestjohn"
+   ]
+  },
+  "width_mirrors": {
+   "mm": 1995,
+   "sources": [
+    "adac"
+   ],
+   "note": "Jedno źródło (dane producenta w katalogu ADAC)."
+  },
+  "wheelbase": {
+   "mm": 2640,
+   "sources": [
+    "adac",
+    "autoscout",
+    "largus"
+   ]
+  },
+  "track_front": {
+   "mm": 1535,
+   "sources": [
+    "largus"
+   ],
+   "note": "Jedno źródło dla wersji po liftingu; wartość taka sama jak dla wersji sprzed liftingu."
+  },
+  "track_rear": {
+   "mm": 1531,
+   "sources": [
+    "largus"
+   ],
+   "note": "Jedno źródło dla wersji po liftingu; wartość taka sama jak dla wersji sprzed liftingu."
+  },
+  "height": {
+   "mm": 1497,
+   "sources": [
+    "adac",
+    "autoscout",
+    "honestjohn"
+   ],
+   "conflict": {
+    "mm": 1454,
+    "sources": [
+     "typ_ch_prelift"
+    ],
+    "note": "Szwajcarska homologacja typu wersji sprzed liftingu. Homologacji wersji po liftingu nie znalazłem."
+   },
+   "measured": {
+    "mm": 1505,
+    "spread_mm": 7,
+    "file": "height_check.json",
+    "note": "Wysokość, przy której obrys dachu modelu pokrywa się z obrysem na czterech zdjęciach (1501, 1501, 1502, 1517). Pomiar potwierdza 1497 (w granicach około 10 mm) i wyklucza 1454: dach leżałby wtedy 24-42 mm pod obrysem na każdym zdjęciu."
+   }
+  },
+  "overhang_front": {
+   "mm": 871,
+   "sources": [
+    "largus"
+   ],
+   "note": "Jedyne źródło. Suma 871 + 2640 + 833 = 4344, czyli o 7 mm więcej niż długość 4337, a SAMAR podaje te same zwisy dla wersji sprzed liftingu (4342 mm), więc liczby wyglądają na przeniesione z wersji sprzed liftingu. Drugiego, niezależnego źródła zwisów wersji po liftingu nie znalazłem.",
+   "measured": {
+    "mm": 869,
+    "note": "Podział sumy zwisów (4337 - 2640 = 1697) z dopasowania bryły do obrysów na czterech zdjęciach i punktów zmierzonych; dokładność około 10 mm."
+   }
+  },
+  "overhang_rear": {
+   "mm": 833,
+   "sources": [
+    "largus"
+   ],
+   "note": "Jak wyżej.",
+   "measured": {
+    "mm": 828,
+    "note": "Jak wyżej."
+   }
+  },
+  "tyre": {
+   "designation": "205/55 R16",
+   "outer_diameter_mm": 632,
+   "sources": [
+    "adac"
+   ],
+   "note": "Średnica zewnętrzna z oznaczenia: 16 x 25,4 + 2 x 0,55 x 205 = 631,9. ADAC podaje 205/55 R16 dla wersji Titanium; L'argus dla wersji Trend 195/65 R15. O rozmiarze na wzorcu rozstrzyga pomiar.",
+   "measured": {
+    "cover_diameter_mm": 445.5,
+    "sigma_mm": 3.0,
+    "file": "wheel_size.json",
+    "note": "Średnica kołpaka na zdjęciu przodu wzorca B: 445,5 ± 3 mm. Obrzeże felgi 16 cali ma około 441 mm, 15 cali około 416 mm, więc wzorzec stoi na kołach 16 cali."
+   }
+  }
  },
  "sources": {
-  "astra-ch":     {"title": "Szwajcarska homologacja typu 1FH414, FORD Focus 2.0i 16V, DA3 5 portes, e13*70/156-2001/116*0144 z 01.10.2004 (dane ASTRA)", "url": "https://www.rupteur.ch/de/targa/1fh414"},
-  "ford-td-2005": {"title": "Technische Daten Ford Focus, 1.11.2005 (przedruk danych technicznych Forda)", "url": "https://www.fordfan.de/technische-daten/2005/11/01/technische-daten-ford-focus"},
-  "samar":        {"title": "Auto Katalog SAMAR, Ford Focus II C307 Hatchback 5d, cennik do 2.12.2007", "url": "https://autokatalog.pl/ford/focus/ii-c307/dane-techniczne?nadwozie=Hatchback-5d&paliwo=Benzyna&silnik=1.6%20Duratec%20(100KM)&skrzynia=Manualna-5&wersja=Platinium%20X"},
-  "autocentrum":  {"title": "AutoCentrum.pl, Ford Focus II Hatchback 5d 1.6 Duratec, dane techniczne", "url": "https://www.autocentrum.pl/dane-techniczne/ford/focus/ii/hatchback-5d/silnik-benzynowy-1.6-duratec-100km-2005-2011/"}
+  "adac": {
+   "title": "ADAC Autokatalog, Ford Focus 2.0 TDCi DPF Titanium (5-Türer), 02/08-12/09, Herstellerangabe",
+   "url": "https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/ford/focus/ii-facelift/212176/"
+  },
+  "largus": {
+   "title": "L'argus, fiche technique Ford Focus 1.6 100ch Trend 5p (2008)",
+   "url": "https://www.largus.fr/fiche-technique/Ford/Focus/Ii/2008/Berline+5+Portes/16+100+Trend+5p-957874.html"
+  },
+  "autoscout": {
+   "title": "AutoScout24, Ford Focus 1,6 TDCi DPF ECOnetic, technische Daten",
+   "url": "https://www.autoscout24.at/auto/technische-daten/ford/focus/focus-1-6-tdci-dpf-econetic-limousine-diesel-16987/"
+  },
+  "honestjohn": {
+   "title": "Honest John, Ford Focus (2008-2011), dimensions",
+   "url": "https://honestjohn.co.uk/ford/focus/2008"
+  },
+  "typ_ch_prelift": {
+   "title": "Homologacja typu CH 1FH414 (Ford Focus II sprzed liftingu)",
+   "url": "https://www.rupteur.ch/de/targa/1fh414"
+  },
+  "samar_prelift": {
+   "title": "Auto Katalog SAMAR, Ford Focus II (C307), dane techniczne wersji sprzed liftingu",
+   "url": "https://autokatalog.pl/ford/focus/ii-c307/dane-techniczne"
+  }
  }
 }

@@ -1,0 +1,8 @@
+{"note": "Zdjęcie odłożone (tył wzorca B, b_rear.png): punkty zaznaczone wyłącznie po to, żeby ustawić kamerę do porównania. Nie były używane do kształtu ani do detali.",
+ "view": "BR", "file": "b_rear.png", "size": [3276, 2164],
+ "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_(Modellpflege,_seit_2008)_rear_MJ.JPG",
+ "wheels": {"front_L": [218, 1165], "rear_L": [1008, 1647]},
+ "points": {"handle_front_L": [498, 825], "handle_rear_L": [839, 879], "badge_rear": [2427, 909],
+            "plate_r_top_L": [2116, 1015], "plate_r_top_R": [2692, 967], "plate_r_bot_R": [2702, 1119], "plate_r_bot_L": [2124, 1183],
+            "focus_script": [1782, 1185], "chmsl": [2035, 280], "rearfog_inner_top_L": [1766, 1594], "rearfog_outer_top_L": [1423, 1586], "taillamp_low_L": [1592, 757]},
+ "observed_not_in_model": {"parking_sensors_px": [[1673, 1478], [2205, 1446], [2734, 1374], [3060, 1293]]}}
