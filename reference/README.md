@@ -19,9 +19,10 @@ piksele w plikach odnoszą się do oryginałów z Wikimedia Commons w rozmiarach
 | `height_check.json` | pomiar wysokości na czterech zdjęciach | `tools/height_check.py` |
 | `wheel_size.json` | pomiar średnicy kołpaka na zdjęciu BF | `tools/wheel_size.py` |
 | `cap_rear.png`, `cap_front.png` | przekroje czół: pole głębokości, tabele, punkty zmierzone | `tools/cap_plot.py` |
+| `aux_views.json`, `aux_points.json` | zdjęcie pomocnicze DR (auto D): kamera z punktów modelu i rzut czujników parkowania | `tools/aux_view.py` |
 | `heldout_points.json` | punkty zaznaczone na zdjęciu odłożonym BR, tylko do ustawienia kamery | zdjęcie BR |
 | `heldout.json` | kamera zdjęcia BR i błędy punktów | `tools/heldout.py` |
-| `results.json` | porównanie obrysów zdjęcie / render dla sześciu zdjęć | `tools/compare_all.py` (`cmt compare`) |
+| `results.json` | porównanie obrysów zdjęcie / render dla dziewięciu zdjęć | `tools/compare_all.py` (`cmt compare`) |
 
 ## Zasady
 
@@ -29,6 +30,7 @@ piksele w plikach odnoszą się do oryginałów z Wikimedia Commons w rozmiarach
   z nich wyliczonych. Pilnuje tego test `HeldOut`.
 - Punkt trafia do `reconstruction.json` jako położenie 3D tylko wtedy, gdy widać go na co najmniej dwóch
   zdjęciach albo gdy ma na jednym zdjęciu parę symetryczną.
+- Auto G (zdjęcia GS, GF, GR z carsized.com) służy tylko do pomiaru; zdjęć nie ma w repozytorium ani w `docs/`.
 - Auta A, E, F to inne egzemplarze tego samego nadwozia. Z nich pochodzi kształt i detale tyłu; kolor, koła
   i przód są ze wzorca B.
 - Dokładność: kamery 3-7 px na punktach kontrolnych, punkty 3D około 1-1,5 cm, głębokość z symetrii na zdjęciu

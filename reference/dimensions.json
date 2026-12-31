@@ -75,7 +75,7 @@
    ],
    "note": "Jedyne źródło. Suma 871 + 2640 + 833 = 4344, czyli o 7 mm więcej niż długość 4337, a SAMAR podaje te same zwisy dla wersji sprzed liftingu (4342 mm), więc liczby wyglądają na przeniesione z wersji sprzed liftingu. Drugiego, niezależnego źródła zwisów wersji po liftingu nie znalazłem.",
    "measured": {
-    "mm": 869,
+    "mm": 870,
     "note": "Podział sumy zwisów (4337 - 2640 = 1697) z dopasowania bryły do obrysów na czterech zdjęciach i punktów zmierzonych; dokładność około 10 mm."
    }
   },
@@ -86,7 +86,7 @@
    ],
    "note": "Jak wyżej.",
    "measured": {
-    "mm": 828,
+    "mm": 826,
     "note": "Jak wyżej."
    }
   },

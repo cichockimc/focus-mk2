@@ -4,10 +4,14 @@ Model Forda Focusa II (DA3) po liftingu, pięciodrzwiowy hatchback, kierownica p
 Wzorzec: szaroniebieski egzemplarz z dwóch zdjęć z Wikimedia Commons (przód i tył). Zdjęcie tyłu wzorca
 było odłożone i służy tylko do kontroli.
 
+Stan z 31.12.2026: tył zbudowany od nowa na dodatkowych zdjęciach (rzuty z boku, przodu i tyłu jednego auta
+oraz zbliżenie tyłu). Co się poprawiło, a co nie: rozdziały „Wyniki” i „Różnice”.
+
 Podgląd w przeglądarce: https://cichockimc.github.io/focus-mk2/ (źródło strony: `docs/index.html`, widok
 startowy można wybrać parametrem, np. `?view=rear`). Model: `docs/focus.glb`.
 
 Wersja sprzed liftingu, która była tu wcześniej, została w historii repozytorium (commit `b5f6a84`).
+Pierwsza wersja po liftingu (tył jako interpolacja przez punkty): commit `76f4cde`.
 
 ![Wzorzec, przód: zdjęcie i render z tej samej kamery](docs/compare_front.jpg)
 ![Wzorzec, tył: zdjęcie odłożone i render z tej samej kamery](docs/compare_heldout.jpg)
@@ -32,9 +36,9 @@ Silnika i wersji wyposażenia wzorca nie da się odczytać ze zdjęć, dlatego i
 
 | Wymiar | Źródło, mm | Model, mm | Skąd |
 | --- | --- | --- | --- |
-| Długość | 4337 | 4335 | ADAC, AutoScout24, Honest John |
+| Długość | 4337 | 4336 | ADAC, AutoScout24, Honest John |
 | Rozstaw osi | 2640 | 2640 | ADAC, AutoScout24, L'argus |
-| Szerokość bez lusterek | 1839 | 1838 | ADAC, AutoScout24, Honest John |
+| Szerokość bez lusterek | 1839 | 1839 | ADAC, AutoScout24, Honest John |
 | Szerokość z lusterkami | 1995 | 1998 | ADAC (jedno źródło) |
 | Wysokość | 1497 | 1497 | ADAC, AutoScout24, Honest John |
 | Rozstaw kół przód / tył | 1535 / 1531 | 1535 / 1531 | L'argus (jedno źródło) |
@@ -51,7 +55,14 @@ Pełny zapis z uwagami: `reference/dimensions.json`.
 **Zwisy.** Jedynym źródłem dla wersji po liftingu jest L'argus (871 / 833 mm). Suma 871 + 2640 + 833 daje
 4344, o 7 mm więcej niż długość 4337, a te same liczby SAMAR podaje dla wersji sprzed liftingu, więc
 wyglądają na przeniesione. Drugiego, niezależnego źródła nie znalazłem. Podział sumy zwisów (1697 mm)
-w modelu pochodzi z pomiaru na zdjęciach: przód 869, tył 828 mm, z dokładnością około 10 mm.
+w modelu pochodzi z pomiaru na zdjęciach: przód 870, tył 826 mm, z dokładnością około 10 mm. Po dodaniu
+rzutu z boku (zdjęcie GS) pomiar dał 871 / 826, czyli przód zgodny z L'argus co do milimetra; to drugie,
+niezależne potwierdzenie podziału, ale z pomiaru, nie z dokumentu.
+
+**Szerokość i wysokość a zdjęcia.** Dopasowanie do siedmiu zdjęć dało nadwozie o szerokości 1810 mm
+i wysokości 1508 mm. Dokumenty mają pierwszeństwo, więc przekroje zostały przeskalowane do 1839 i 1497 mm
+(`generator/shape.json`, pole `note`), a kamery dopasowane ponownie. Różnica 1,6 % w szerokości mieści się
+w niepewności odległości kamer rzutów z przodu i z tyłu, ale kosztuje zgodność punktów przodu (niżej).
 
 **Wysokość.** Dane producenta po liftingu podają 1497 mm; 1454 mm pochodzi ze szwajcarskiej homologacji
 wersji sprzed liftingu. Pomiar na czterech zdjęciach (`tools/height_check.py`): obrys dachu modelu pokrywa
@@ -63,7 +74,9 @@ na zdjęciu przodu wzorca: 445,5 ± 3 mm, czyli 16 cali (obrzeże felgi 16" ma o
 
 ## Zdjęcia
 
-Zdjęć nie ma w repozytorium (`local/` jest pomijany). Wszystkie pochodzą z Wikimedia Commons.
+Zdjęć nie ma w repozytorium (`local/` jest pomijany). Zdjęcia B, A, F, E, D pochodzą z Wikimedia Commons;
+zdjęcia auta G z carsized.com nie są na wolnej licencji, więc służą tylko do pomiaru i nie ma ich
+w zestawieniach `docs/compare_*.jpg`.
 
 | Znak | Plik na Commons | Auto | Autor, licencja | Rola |
 | --- | --- | --- | --- | --- |
@@ -72,22 +85,29 @@ Zdjęć nie ma w repozytorium (`local/` jest pomijany). Wszystkie pochodzą z Wi
 | AF | [Ford_Focus_II_Facelift_20090321_front.jpg](https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Facelift_20090321_front.jpg) | A, ciemnoszary | M 93, domena publiczna | dopasowanie |
 | AR | [Ford_Focus_II_Facelift_20090321_rear.jpg](https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Facelift_20090321_rear.jpg) | A | M 93, domena publiczna | dopasowanie, tył |
 | FR | [Ford_Focus_II_rear_MJ.JPG](https://commons.wikimedia.org/wiki/File:Ford_Focus_II_rear_MJ.JPG) | F, czarny | M 93, domena publiczna | dopasowanie, obrysy szyb bocznych, drzwi i lampy |
+| GS, GF, GR | [carsized.com, Ford Focus 2008-2011 5d](https://www.carsized.com/en/cars/ford-focus-2008-5-door-hatchback/): rzut z boku, z przodu, z tyłu | G, ciemnoszary, 16" | carsized.com, bez wolnej licencji | dopasowanie (tylko pomiar): profil, półka zderzaka, krawędź lampy |
+| DR | [Ford_Focus_II_Ghia_Facelift_Heck.JPG](https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Ghia_Facelift_Heck.JPG) | D, jasnoniebieski Ghia | Thomas doerfer, Commons | pomocnicze: położenie czujników parkowania |
 | ER | [Ford_Focus_facelift_ECOnetic_(rear).jpg](https://commons.wikimedia.org/wiki/File:Ford_Focus_facelift_ECOnetic_(rear).jpg) | E, auto wystawowe | Overlaet, CC BY-SA 3.0 | detale tyłu; kadr ucina lewy bok auta |
 
-Czystego zdjęcia z boku wersji 5d po liftingu na wolnej licencji nie znalazłem. Jedyny taki profil na
-Commons przedstawia auto oklejone portretem polityka i nie został użyty.
+Czystego profilu 5d po liftingu na wolnej licencji nie znalazłem (jedyny na Commons to auto oklejone
+portretem polityka, nieużyte). Dlatego rzut z boku pochodzi z carsized.com i służy tylko do pomiaru.
 
 ## Jak powstał kształt
 
 1. **Kamery.** Punkty zaznaczone na zdjęciach (`reference/landmarks.json`), koła, symetria nadwozia
-   i obrysy aut (maski isnet) dają kamery pięciu zdjęć (`reference/cameras.json`).
-2. **Boki, dach, szyby.** Przekroje poprzeczne z `generator/shape.json` są dopasowane do obrysów na czterech
-   zdjęciach i do punktów zmierzonych (`tools/fit_joint.py`). Długość jest trzymana na 4337 mm.
-3. **Tył i przód.** Prawie pionowych czół nie da się dobrze opisać przekrojami, więc poniżej szyby i przed
-   maską powierzchnia jest polem głębokości (`generator/caps.json`, `tools/end_caps.py`): najgładsza
-   powierzchnia przez punkty zmierzone na zdjęciach. Punkty pochodzą z triangulacji z dwóch zdjęć oraz
-   z symetrii na jednym zdjęciu (`tools/sym_points.py`): para punktów symetrycznych daje położenie
-   w przestrzeni z jednej kamery. Rysunki kontrolne: `reference/cap_rear.png`, `reference/cap_front.png`.
+   i obrysy aut (maski isnet) dają kamery ośmiu zdjęć (`reference/cameras.json`).
+2. **Boki, dach, szyby.** Przekroje poprzeczne z `generator/shape.json` są dopasowane do obrysów na siedmiu
+   zdjęciach i do punktów zmierzonych (`tools/fit_joint.py`), potem przeskalowane do szerokości i wysokości
+   z dokumentów. Koniec dachu i spojler: krawędź spływu z obrysu na zdjęciu GS i z punktu trzeciego światła
+   stopu; spojler jest osobną bryłą nad szybą.
+3. **Tył.** Wszystko za przekrojem 41 cm od końca auta to jedna gładka powierzchnia (`tools/sweep2.py`):
+   profil w osi auta plus obrys w planie (łuk środkowy i narożnik styczny do boków nadwozia na szwie).
+   Profil wynika z krawędzi tyłu na zdjęciu z boku (wiersz po wierszu), plan z punktów zmierzonych:
+   triangulacja z dwóch zdjęć, symetria na jednym zdjęciu (`tools/sym_points.py`) i krawędź lampy widoczna
+   jednocześnie z boku i z tyłu (GS i GR). Długość auta jest trzymana na wartości z dokumentów.
+   Poprzednia wersja (najgładsza powierzchnia przez punkty, `tools/end_caps.py`) dawała wgniecenia
+   i za wąski narożnik pod lampą (5-7 cm).
+   **Przód** został przy starszej metodzie (`tools/sweep_caps.py`).
 4. **Detale.** Obrysy szyb, lamp, wlotów, klapy, wnęki tablicy i drzwi są obrysowane na zdjęciach
    (`reference/outlines.json`) i przeniesione na poszycie przez kamery (`tools/photo_features.py`).
    Szyby, lampy, koła, wnętrze i znaki tablic są geometrią; w pliku nie ma tekstur.
@@ -101,49 +121,65 @@ Kamery: `cmt calibrate` na punktach widocznych na co najmniej dwóch zdjęciach,
 
 | Zdjęcie | Rola | Kamera: RMSE dopasowania / kontrolne, px | IoU obrysu | Odległość obrysów: średnia / p95, px |
 | --- | --- | --- | --- | --- |
-| BF | dopasowanie | 4,9 / 3,5 (14 + 4 punkty) | 0,984 | 8,0 / 22,8 |
-| AF | dopasowanie | 4,9 / 5,2 (14 + 4) | 0,977 | 8,2 / 28,3 |
-| AR | dopasowanie | 5,8 / 4,9 (12 + 3) | 0,975 | 6,9 / 17,7 |
-| FR | dopasowanie | 6,1 / 6,1 (9 + 2) | 0,968 | 9,0 / 31,0 |
-| ER | dopasowanie, tylko górny obrys | 6,4 / 6,6 (7 + 2) | 0,955 | 7,4 / 34,2 |
-| **BR** | **kontrola (odłożone)** | 12 punktów, RMS 14,9 px | **0,977** | **11,3 / 35,4** |
+| BF | dopasowanie | 4,5 / 2,2 (14 + 4 punkty) | 0,982 | 9,4 / 25,6 |
+| AF | dopasowanie | 5,0 / 5,8 (14 + 4) | 0,977 | 8,7 / 28,8 |
+| AR | dopasowanie | 6,5 / 7,5 (12 + 3) | 0,976 | 7,0 / 20,2 |
+| FR | dopasowanie | 4,8 / 7,7 (9 + 2) | 0,969 | 8,8 / 34,4 |
+| ER | detale tyłu; kamera z punktów tyłu | 4,5 / 3,9 (7 + 2) | 0,788 | 40,7 / 124,6 |
+| GS | dopasowanie (tylko pomiar) | za mało punktów z dwóch zdjęć na `cmt calibrate` | 0,967 | 6,8 / 19,0 |
+| GF | dopasowanie (tylko pomiar) | jw. | 0,969 | 3,5 / 11,2 |
+| GR | dopasowanie (tylko pomiar) | jw. | 0,949 | 6,6 / 14,0 |
+| **BR** | **kontrola (odłożone)** | 12 punktów, RMS 21,8 px | **0,971** | **14,7 / 44,0** |
 
-Na zdjęciu BR jeden piksel to 0,8-1,0 mm na aucie (bliżej przy tyle), więc średnia odległość obrysów
-to około 1 cm, a p95 około 3-4 cm. Punkty zmierzone na zdjęciach (51 sztuk) leżą od modelu średnio
-(mediana) 4 mm, 90 procent w granicach 20 mm, najdalszy 30 mm.
+Liczby na zdjęciu odłożonym są gorsze niż w poprzedniej wersji (IoU 0,977, punkty 14,9 px, obrys 11,3 / 35,4 px),
+chociaż tył wygląda wyraźnie lepiej: obrys nie mierzy reliefu, kształtu lamp ani gładkości powierzchni.
+Pogorszenie pochodzi głównie z przeskalowania do szerokości z dokumentów i z kamery dopasowywanej do całego
+obrysu (koła na BR leżą 15-27 px od modelu). Zdjęcie ER: kamera wyznaczona z punktów tyłu zgadza się na
+punktach (4-5 px), ale obrys całego auta wystawowego się z nią nie pokrywa; to zdjęcie służy tylko do detali
+środkowej części klapy.
 
-Testy: `python -m unittest discover -s tests -v` (15 testów, wszystkie przechodzą). Wymiary są
-porównywane z `reference/measure.json`, gdzie każda wartość ma odnośnik do źródła.
+Punkty zmierzone na zdjęciach (60 sztuk): mediana odległości od modelu 9 mm, 90 procent do 24 mm, najdalszy
+49 mm. Tył (45 punktów): mediana 7 mm, najdalszy 34 mm. Przód (15 punktów): mediana 21 mm, najdalszy 49 mm;
+po przeskalowaniu punkty przodu leżą 2-3 cm przed powierzchnią, a długość z dokumentów nie pozwala jej wysunąć.
+
+Testy: `python -m unittest discover -s tests -v`: 14 z 15 przechodzi. **Nie przechodzi** test punktów
+zmierzonych (mediana 15 mm przy progu 12 mm), przez przód opisany wyżej. Progu nie zmieniałem. Wymiary są
+porównywane z `reference/measure.json`, gdzie każda wartość ma odnośnik do źródła (9 z 9 w tolerancji).
 
 ## Różnice względem zdjęcia odłożonego
 
 Render z kamery zdjęcia BR obok zdjęcia: `docs/compare_heldout.jpg`. Co się nie zgadza:
 
-1. **Zderzak tylny.** Na aucie jest wyraźna półka pod klapą i dwa przetłoczenia; w modelu powierzchnia jest
-   gładką interpolacją między punktami zmierzonymi i ma widoczne w odbiciach nierówności. Dolna krawędź
-   zderzaka w modelu leży około 3 cm za wysoko.
-2. **Czujniki parkowania.** Wzorzec ma cztery czujniki w zderzaku. W modelu ich nie ma: jedyne zdjęcie tyłu
-   wzorca było odłożone, a innego egzemplarza z czujnikami nie opracowałem.
-3. **Dolna wstawka zderzaka.** W modelu jest ciemna i niska (górna krawędź z rzutu zdjęcia ER); na wzorcu
-   jest wyższa i ma inny kształt końców.
-4. **Klapa.** Listwa z uchwytem nad tablicą ma na aucie wyraźny relief i jasny pas nad wnęką; w modelu jest
-   tylko obrys listwy. Wnęka tablicy ma dno w zmierzonej płaszczyźnie tablicy, ale jej ścianki są uproszczone.
-5. **Lampy tylne.** W modelu są węższe (w tym ujęciu około 2/3 szerokości) i mają inny podział na część
-   czerwoną i bezbarwną.
-6. **Narożnik pod lampą.** W modelu widać załamanie powierzchni między dołem lampy a klapą; na aucie
-   przejście jest gładkie. Punkt dołu lampy leży w modelu około 2 cm od położenia zmierzonego.
-7. **Tylny prawy narożnik.** Obrys modelu jest tam węższy o około 3 cm.
-8. **Nadkole tylne.** Krawędź nadkola w modelu jest poszarpana, na aucie to gładkie wywinięcie.
-9. **Szyby i wnętrze.** Szyby w modelu są przejrzyste i widać schematyczne wnętrze; na zdjęciu szyby odbijają
-   otoczenie. Wnętrze nie było mierzone.
-10. **Kolor.** Lakier w renderze jest ciemniejszy i bardziej zielonkawy niż na zdjęciu.
+1. **Klapa.** Listwa z uchwytem nad tablicą ma na aucie wyraźny relief; w modelu to płaska nakładka 8 mm
+   z cienkim obrysem, prawie niewidoczna. Wnęka tablicy jest płytsza i ma uproszczone ścianki. Dolna linia
+   klapy w modelu faluje (obrys z punktów), na aucie jest prosta.
+2. **Półka zderzaka.** Jest, ale łagodniejsza: na aucie stopień ma około 8 cm na 6 cm wysokości, w modelu
+   około 5 cm na 11 cm.
+3. **Zderzak.** Brak ciemnej dolnej wstawki o właściwym kształcie (w modelu wąski pas), brak linii podziału
+   zderzak / błotnik, dolna krawędź przy narożnikach jest pomarszczona. Światło w zderzaku zachodzi za daleko
+   na bok.
+4. **Lampy.** Położenie i długość zgodne, ale w modelu są szersze u góry i mają inny podział na część
+   czerwoną i bezbarwną; od tyłu część bezbarwna zlewa się z lakierem.
+5. **Szyba tylna.** W modelu wyższa, z węższym czarnym pasem u dołu; w poprzek szyby widać słabą zmianę
+   odbicia na szwie powierzchni.
+6. **Narożnik pod lampą.** Krawędź lampy zmierzona z dwóch zdjęć leży 3 cm na zewnątrz modelu; po prawej
+   stronie przy dole lampy widać zagięcie.
+7. **Nadkole i bok.** Poszerzenie nadkola jest słabsze niż na aucie, krawędź nadkola nierówna.
+8. **Koła.** Na zdjęciu odłożonym koła modelu leżą 15-27 px od kół auta (kamera dopasowana do całego obrysu).
+9. **Szyby i wnętrze.** Wnętrze jest schematyczne i nie było mierzone.
+10. **Przód.** Nie był poprawiany w tej wersji; reflektor i zderzak przedni są uproszczone, punkty przodu
+    odstają od modelu o 2-3 cm.
 
-Zgadza się w granicach 1-2 cm: położenie napisu FOCUS (3 px), znaczka (7 px), tablicy (9-26 px), świateł
-w zderzaku (około 20 px), dołu lampy (11 px) i klamek (8-14 px); do tego proporcje szyby tylnej i spojlera.
+Poprawione względem poprzedniej wersji: brak wgnieceń i „uszu” w narożnikach, gładkie odbicia na klapie
+i zderzaku, spojler jako osobna bryła z trzecim światłem stopu, lampy jako pasy wzdłuż słupka, cztery czujniki
+parkowania (położenie z rzutu zdjęcia auta D), kolor lakieru i przyciemnione szyby.
 
 ## Czego nie zmierzyłem
 
-- Reliefu tyłu i przodu między punktami zmierzonymi: tam powierzchnia jest interpolacją.
+- Profilu tyłu w osi auta wprost: zdjęcie z boku pokazuje krawędź narożnika, więc profil w osi wynika z niej
+  razem z obrysem w planie; niezależnie potwierdza go tylko znaczek (profil 10 mm przed punktem z czterech zdjęć).
+- Reliefu przodu między punktami zmierzonymi: tam powierzchnia jest interpolacją.
+- Przekroju spojlera: zmierzona jest krawędź spływu w osi i jej cofnięcie ku bokom, grubość jest przyjęta.
 - Głębokości wnęki tablicy poza położeniem samej tablicy (dno przyjęte 10 mm przed licem tablicy).
 - Wzoru kołpaka: zmierzona jest średnica, ramiona są narysowane na podstawie zdjęcia przodu.
 - Wnętrza, lusterek i środka reflektorów: są schematyczne.
@@ -170,7 +206,8 @@ python tools/fit_joint.py shape 8              # 4. przekroje: cała bryła
 python tools/fit_joint.py shape-rear 12 && python tools/fit_joint.py shape-front 10   # końce auta
 python tools/height_check.py                   # pomiar wysokości
 python tools/wheel_size.py                     # pomiar kołpaka
-TOOLKIT=../car-model-toolkit CHROME=/usr/bin/google-chrome tools/final_chain.sh      # 5. czoła, detale, model, rendery, porównania
+python tools/fit_joint.py cameras && python tools/triangulate.py ER   # po przeskalowaniu do wymiarów z dokumentów
+TOOLKIT=../car-model-toolkit CHROME=/usr/bin/google-chrome tools/final_chain.sh      # 5. czoła (sweep_caps: przód, sweep2: tył), detale, model, rendery, porównania
 cmt optimize out/focus.glb -o docs/focus.glb
 cmt measure docs/focus.glb reference/measure.json
 python -m unittest discover -s tests -v
@@ -181,6 +218,6 @@ Publikacja strony: GitHub Pages z gałęzi `gh-pages` (kopia `docs/`):
 
 ## Licencje
 
-Zestawienia `docs/compare_*.jpg` zawierają zdjęcia z Wikimedia Commons. Zdjęcia M 93 oznaczone jako CC BY-SA 3.0
+Zestawienia `docs/compare_*.jpg` zawierają tylko zdjęcia z Wikimedia Commons (zdjęć z carsized.com w repozytorium nie ma). Zdjęcia M 93 oznaczone jako CC BY-SA 3.0
 (wzorzec B) i zdjęcie Overlaet (auto E) są na licencji CC BY-SA 3.0, więc zestawienia z nimi też;
 pozostałe zdjęcia M 93 są w domenie publicznej. Autorzy i pliki: tabela wyżej.

@@ -1,0 +1,7 @@
+{"note": "Zdjęcia pomocnicze do detali. Punkty: piksele oryginału odpowiadające punktom modelu (do kamery); project: piksele detali do przeniesienia na poszycie.",
+ "DR": {"file": "d_rear.png", "size": [1500, 1106], "car": "D, jasnoniebieski Ghia z czujnikami parkowania",
+        "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_II_Ghia_Facelift_Heck.JPG",
+        "wheels": {"rear_L": [521, 844]},
+        "points": {"handle_front_L": [190, 375], "handle_rear_L": [392, 447], "badge_rear": [1285, 493], "focus_script": [989, 668],
+                   "rearfog_inner_top_L": [979, 892], "rearfog_outer_top_L": [782, 885], "taillamp_low_L": [889, 428], "chmsl": [1021, 139], "quarter_glass_tip_L": [621, 322]},
+        "project": {"parking_sensor_outer_L": [938, 839], "parking_sensor_inner_L": [1189, 785], "parking_sensor_inner_R": [1388, 705]}}}

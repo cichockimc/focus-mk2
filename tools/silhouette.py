@@ -9,7 +9,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from views import PHOTOS, FILES, IGNORE_PX, IGNORE_BOXES, ROOT
+from views import PHOTOS, FILES, IGNORE_PX, IGNORE_BOXES, ROOT, VIEW_SCALE, PX_WEIGHT
 
 SCALE = 0.5
 
@@ -83,7 +83,8 @@ class View:
     def __init__(self, name, cam, with_photo=False):
         self.name = name; self.cam = cam
         self.W, self.H = cam.W, cam.H
-        self.w, self.h = int(round(self.W * SCALE)), int(round(self.H * SCALE))
+        self.s = VIEW_SCALE.get(name, SCALE); self.weight = PX_WEIGHT.get(name, 1.0)
+        self.w, self.h = int(round(self.W * self.s)), int(round(self.H * self.s))
         m = cv2.imread(str(PHOTOS / f"{FILES[name]}_mask.png"), 0)
         self.mask = (cv2.resize(m, (self.w, self.h), interpolation=cv2.INTER_AREA) > 127).astype(np.uint8)
         self.photo = cv2.resize(cv2.imread(str(PHOTOS / f"{FILES[name]}.png")), (self.w, self.h), interpolation=cv2.INTER_AREA) if with_photo else None
@@ -91,7 +92,7 @@ class View:
         self.contour_all = max(cnt, key=len).reshape(-1, 2)[::5]
         self.fixed_ignore = np.zeros((self.h, self.w), np.uint8)
         for poly in IGNORE_PX.get(name, []):
-            cv2.fillPoly(self.fixed_ignore, [np.round(np.array(poly) * SCALE).astype(np.int32)], 1)
+            cv2.fillPoly(self.fixed_ignore, [np.round(np.array(poly) * self.s).astype(np.int32)], 1)
         b = 3      # brzeg kadru: obrys ucięty przez krawędź zdjęcia nie jest obrysem auta
         self.fixed_ignore[:b] = 1; self.fixed_ignore[-b:] = 1; self.fixed_ignore[:, :b] = 1; self.fixed_ignore[:, -b:] = 1
         self.update_ignore()
@@ -103,7 +104,7 @@ class View:
             uv, d = self.cam.project(c)
             if (d < 0.1).any():
                 continue
-            a = np.floor(uv.min(0) * SCALE).astype(int) - 4; e = np.ceil(uv.max(0) * SCALE).astype(int) + 4
+            a = np.floor(uv.min(0) * self.s).astype(int) - 4; e = np.ceil(uv.max(0) * self.s).astype(int) + 4
             ig[max(a[1], 0):max(e[1], 0), max(a[0], 0):max(e[0], 0)] = 1
         self.ignore = ig.astype(bool)
         c = self.contour_all
@@ -117,7 +118,7 @@ class View:
         img = np.zeros((self.h, self.w), np.uint8) if base is None else base.copy()
         for name, P, tri in meshes:
             uv, depth = cam.project(P)
-            q = uv[tri] * SCALE
+            q = uv[tri] * self.s
             ok = (depth[tri] > 0.1).all(1)
             area = (q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 2, 0] - q[:, 0, 0]) * (q[:, 1, 1] - q[:, 0, 1])
             if name == "Body":
@@ -133,7 +134,7 @@ class View:
         din = cv2.distanceTransform(model, cv2.DIST_L2, 5)
         dout = cv2.distanceTransform(1 - model, cv2.DIST_L2, 5)
         c = self.contour
-        return (din[c[:, 1], c[:, 0]] - dout[c[:, 1], c[:, 0]]) / SCALE
+        return (din[c[:, 1], c[:, 0]] - dout[c[:, 1], c[:, 0]]) / self.s
 
     def distances_model(self, model):
         """Odwrotny kierunek: odległość punktów obrysu modelu od maski zdjęcia (+ gdy model wystaje)."""
@@ -143,7 +144,7 @@ class View:
         c = max(cnt, key=len).reshape(-1, 2)[::5]
         c = c[~self.ignore[c[:, 1], c[:, 0]]]
         din = cv2.distanceTransform(self.mask, cv2.DIST_L2, 5); dout = cv2.distanceTransform(1 - self.mask, cv2.DIST_L2, 5)
-        return (dout[c[:, 1], c[:, 0]] - din[c[:, 1], c[:, 0]]) / SCALE
+        return (dout[c[:, 1], c[:, 0]] - din[c[:, 1], c[:, 0]]) / self.s
 
     def stats(self, model):
         d = np.abs(self.distances(model))

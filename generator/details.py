@@ -342,6 +342,36 @@ def exterior(sc, M, skin, lm, R):
 
 
 # ---------- tablice rejestracyjne: znaki jako bryły
+def spoiler(sc, M, skin):
+    """Spojler dachowy: klin nad szybą z krawędzią spływu wygiętą w planie i trzecim światłem stopu w ściance."""
+    body = skin.body; sp = body.shape["spoiler"]; half = sp["half_span"]
+
+    def top_y(x, z):
+        v = np.linspace(0, 1.0, 81); s = body.section(np.full_like(v, x), v)
+        return float(np.interp(z, s[:, 0], s[:, 1]))
+    lip0 = sp["y_tip"] - top_y(sp["x_tip"] + 0.02, 0.0)                 # wysokość krawędzi nad szybą w osi auta
+    secs = []
+    for z in np.linspace(0, half, 17):
+        xt = sp["x_tip"] + sp["sweep"] * z * z
+        fade = max(1.0 - (z / half) ** 4, 0.0)
+        yt = top_y(xt + 0.02, z) + 0.003 + lip0 * fade                   # ku bokom krawędź schodzi na poszycie
+        x0 = xt + 0.17
+        secs.append([[x0, top_y(x0, z) + 0.001, z], [xt, yt, z], [xt + 0.008, yt - 0.002 - 0.028 * fade, z],
+                     [xt + 0.10, top_y(xt + 0.10, z) + 0.001, z]])
+    S = np.array(secs); n = len(S)
+    for k, mat in ((0, "paint"), (1, "paint"), (2, "dark")):
+        P = np.concatenate([S[:, k], S[:, k + 1]]); T = []
+        for i in range(n - 1):
+            T += [[i, n + i, i + 1], [i + 1, n + i, n + i + 1]]
+        for mirror in (False, True):
+            add(sc, "Spoiler", M[mat], flat(P, T), mirror=mirror)
+    m = S[:, 1, 2] <= 0.155; A = S[m, 1] + [-0.0012, -0.007, 0]; B = S[m, 2] + [-0.0012, 0.006, 0]; k = len(A)
+    P = np.concatenate([A, B]); T = []
+    for i in range(k - 1):
+        T += [[i, k + i, i + 1], [i + 1, k + i, k + i + 1]]
+    add(sc, "Lamp.Chmsl.R", M["red"], flat(P, T)); add(sc, "Lamp.Chmsl.L", M["red"], flat(P, T), mirror=True)
+
+
 def text_polygons(text, height):
     from matplotlib.font_manager import FontProperties
     from matplotlib.textpath import TextPath

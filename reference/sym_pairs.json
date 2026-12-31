@@ -1,5 +1,5 @@
 {
- "note": "Pary punkt\u00f3w symetrycznych i pary kraw\u0119dzi na pojedynczych zdj\u0119ciach (piksele orygina\u0142\u00f3w). pairs: [punkt, punkt]; edges: [kraw\u0119d\u017a, kraw\u0119d\u017a]; center: punkt w osi auta.",
+ "note": "Pary punktów symetrycznych i pary krawędzi na pojedynczych zdjęciach (piksele oryginałów). pairs: [punkt, punkt]; edges: [krawędź, krawędź]; center: punkt w osi auta.",
  "ER": {
   "end": "rear",
   "pairs": {
@@ -78,10 +78,10 @@
     ]
    ]
   },
-  "note": "Kamera ER ma s\u0142abo wyznaczone po\u0142o\u017cenie boczne (auto wystawowe, znane tylko punkty ty\u0142u), dlatego z symetrii brane s\u0105 tylko punkty \u015brodkowej cz\u0119\u015bci klapy; naro\u017cnik pochodzi z dw\u00f3ch zdj\u0119\u0107 (two_view)."
+  "note": "Kamera ER ma słabo wyznaczone położenie boczne (auto wystawowe, znane tylko punkty tyłu), dlatego z symetrii brane są tylko punkty środkowej części klapy; narożnik pochodzi z dwóch zdjęć (two_view)."
  },
  "two_view": {
-  "note": "Punkty i krzywe prawej strony ty\u0142u widoczne na dw\u00f3ch zdj\u0119ciach (ER i AR). Krzywa: promie\u0144 przez punkt krzywej z pierwszego zdj\u0119cia przeci\u0119ty ze sto\u017ckiem promieni krzywej z drugiego.",
+  "note": "Punkty i krzywe prawej strony tyłu widoczne na dwóch zdjęciach (ER i AR). Krzywa: promień przez punkt krzywej z pierwszego zdjęcia przecięty ze stożkiem promieni krzywej z drugiego.",
   "points": {
    "gate_gap_corner": {
     "ER": [
@@ -345,6 +345,83 @@
      [
       217,
       1547
+     ]
+    ]
+   ]
+  }
+ },
+ "two_view_G": {
+  "note": "Przednia (boczna) krawędź lewej lampy tylnej auta G: na zdjęciu z boku (GS) dolna granica czerwonego pasa, na zdjęciu z tyłu (GR) zewnętrzna granica lampy. To ta sama krzywa na boku nadwozia, więc promień z GS przecięty ze stożkiem krzywej z GR daje punkty 3D słupka.",
+  "curves": {
+   "lamp_side_edge": [
+    [
+     "GS",
+     [
+      [
+       1067.5,
+       252.5
+      ],
+      [
+       1085,
+       263.75
+      ],
+      [
+       1110,
+       275
+      ],
+      [
+       1135,
+       286
+      ],
+      [
+       1160,
+       297.5
+      ],
+      [
+       1185,
+       309
+      ],
+      [
+       1210,
+       320
+      ],
+      [
+       1235,
+       331
+      ],
+      [
+       1260,
+       341
+      ],
+      [
+       1277.5,
+       346
+      ]
+     ]
+    ],
+    [
+     "GR",
+     [
+      [
+       52,
+       368
+      ],
+      [
+       57,
+       345
+      ],
+      [
+       68,
+       320
+      ],
+      [
+       82,
+       297
+      ],
+      [
+       95,
+       284
+      ]
      ]
     ]
    ]

@@ -81,6 +81,8 @@ def landmark_obs(v):
         return np.zeros((0, 3)), np.zeros((0, 2))
     rep = json.loads(p.read_text())
     X, uv = [], []
+    if v not in rep["views"]:
+        return np.zeros((0, 3)), np.zeros((0, 2))
     for name, q in rep["views"][v]["xyz"].items():
         base = name
         if name.startswith(("wheel", "ground")) or name not in rep["points"] or len(rep["points"][name]["views"]) + len(rep["points"].get(name[:-2] + ("_L" if name.endswith("_R") else "_R"), {"views": []})["views"]) < 2:
@@ -103,7 +105,7 @@ def fit_camera(view, meshes, zc0, h=raw.AXLE_Y):
     def res(p):
         cam = Camera(p[:9], (W, H))
         m = view.render(meshes, cam)
-        r = [robust(view.distances(m)) * 0.5]
+        r = [robust(view.distances(m) * view.weight) * 0.5]
         if obs:
             X = np.array([[x, h, s * p[9]] for x, s, _ in obs]); uv = np.array([o[2] for o in obs], float)
             r.append(((cam.project(X)[0] - uv) / 3.0).ravel())
@@ -186,7 +188,7 @@ def fit_shape(views, shape0, ref, iters, prior=0.07, smooth=0.006, rows=None, fr
     def res(p):
         shape = shape_of(shape0, index, p)
         ms = shell(shape, wheels=False, caps=False)
-        r = [robust(v.distances(v.render(ms, base=wheel_mask[v.name]))) * 0.5 for v in views]
+        r = [robust(v.distances(v.render(ms, base=wheel_mask[v.name])) * v.weight) * 0.5 for v in views]
         q = p[:-1]
         if LM is not None:
             r.append((landmark_distances(shape, LM[1]) - LM[3]) / LM[2])
@@ -268,7 +270,7 @@ if __name__ == "__main__":
         sub = views          # obrys dachu i boków tylnej części widać też na zdjęciach z przodu
         ref = json.loads((ROOT / "reference" / "shape_initial.json").read_text())
         print("przed:", fmt(report(views, shape)))
-        shape = fit_shape(sub, shape, ref, iters, prior=0.10, smooth=0.02, rows=(lambda x: x < -1.55) if rear else (lambda x: x > 1.55), free_shift=False)
+        shape = fit_shape(sub, shape, ref, iters, prior=0.10, smooth=0.010, rows=(lambda x: x < -1.55) if rear else (lambda x: x > 1.55), free_shift=False)
         SHAPE.write_text(json.dumps(shape).replace("]],", "]],\n"))
         print("po:   ", fmt(report(views, shape)))
     else:

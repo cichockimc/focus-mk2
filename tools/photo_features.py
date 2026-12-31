@@ -21,7 +21,7 @@ from surface import Body, stations
 from silhouette import load_cameras
 from views import PHOTOS, FILES
 
-NEAR_SIDE = {"BF": -1.0, "AF": 1.0, "AR": 1.0, "FR": -1.0, "ER": 1.0, "BR": -1.0}   # strona auta bliższa aparatu
+NEAR_SIDE = {"BF": -1.0, "AF": 1.0, "AR": 1.0, "FR": -1.0, "ER": 1.0, "BR": -1.0, "GS": -1.0, "GF": -1.0, "GR": -1.0}   # strona auta bliższa aparatu
 
 
 class Mapper:
@@ -56,6 +56,21 @@ class Mapper:
         self.index = img[..., 0].astype(np.int64) + (img[..., 1].astype(np.int64) << 8) + (img[..., 2].astype(np.int64) << 16)
         self.par, self.side, self.tuv = par, side, uv[T]
         self.body = body
+        # najbliższy piksel poszycia dla pikseli obok obrysu modelu (obrys na zdjęciu bywa o kilka pikseli szerszy)
+        from scipy.ndimage import distance_transform_edt
+        self.miss, near = distance_transform_edt(self.index == 0, return_indices=True)
+        self.near_y, self.near_x = near
+
+    def snap(self, px, radius=14.0):
+        """Piksele, które nie trafiają w poszycie, przesunięte do najbliższego piksela poszycia (jeśli bliżej niż radius)."""
+        px = np.asarray(px, float).copy()
+        q = np.round(px).astype(int)
+        ok = (q[:, 0] >= 0) & (q[:, 0] < self.W) & (q[:, 1] >= 0) & (q[:, 1] < self.H)
+        for i in np.where(ok)[0]:
+            x, y = q[i]
+            if self.index[y, x] == 0 and self.miss[y, x] <= radius:
+                px[i] = (self.near_x[y, x], self.near_y[y, x])
+        return px
 
     def lookup(self, px):
         """Piksele -> (x, v, strona). NaN, gdy w pikselu nie ma poszycia."""
@@ -144,7 +159,7 @@ def main():
         for name, q in items.items():
             if q.get("line"):
                 pts = densify(q["px"] + q["px"][-1:])[:-1]
-                par = mp.lookup(pts)
+                par = mp.lookup(mp.snap(pts))
                 ok = np.isfinite(par[:, 0]) & (par[:, 2] == (-1.0 if q["side"] == "L" else 1.0))
                 line = LineString(par[ok, :2]).simplify(0.004)
                 res.setdefault("lines", {})[name] = {"view": view, "xv": np.round(np.asarray(line.coords), 4).tolist()}
@@ -153,7 +168,7 @@ def main():
                 cv2.polylines(vis, [np.round(pts).astype(np.int32)], False, (0, 255, 0), 2)
                 continue
             ring = densify(q["px"])
-            par = mp.lookup(ring)
+            par = mp.lookup(mp.snap(ring))
             sides = {"L": [-1.0], "R": [1.0], "C": [NEAR_SIDE[view], -NEAR_SIDE[view]]}[q["side"]]
             poly = None
             for s in sides:

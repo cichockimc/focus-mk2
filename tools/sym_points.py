@@ -99,19 +99,20 @@ def main():
     cams = load_cameras()
     spec = json.loads((ROOT / "reference" / "sym_pairs.json").read_text())
     res = {"note": "Punkty czoła auta z symetrii na pojedynczych zdjęciach (tools/sym_points.py). xyz w metrach, z >= 0.", "points": []}
-    tv = spec.get("two_view", {})
-    for name, obs in tv.get("points", {}).items():
-        p, rms = two_view_point(cams, obs)
-        res["points"].append({"view": "+".join(obs), "name": name, "xyz": np.round([p[0], p[1], abs(p[2])], 4).tolist(), "rms_px": round(rms, 2)})
-        print(f"{'+'.join(obs)} {name:25s} x={p[0]:+.3f} y={p[1]:.3f} z={abs(p[2]):.3f}  rms {rms:.1f} px")
-    for name, ((va, pa), (vb, pb)) in tv.get("curves", {}).items():
-        for k, (p, sens) in enumerate(two_view_curve(cams, va, pa, vb, pb)):
-            if sens < 1.0:
-                continue        # promień prawie styczny do krzywej na drugim zdjęciu: punkt niepewny
-            res["points"].append({"view": f"{va}+{vb}", "name": f"{name}#{k}", "xyz": np.round([p[0], p[1], abs(p[2])], 4).tolist(), "rms_px": 0.0})
-            print(f"{va}+{vb} {name+'#'+str(k):25s} x={p[0]:+.3f} y={p[1]:.3f} z={abs(p[2]):.3f}  ({sens:.1f} px/cm)")
+    for key in [k for k in spec if k.startswith("two_view")]:
+        tv = spec[key]
+        for name, obs in tv.get("points", {}).items():
+            p, rms = two_view_point(cams, obs)
+            res["points"].append({"view": "+".join(obs), "name": name, "xyz": np.round([p[0], p[1], abs(p[2])], 4).tolist(), "rms_px": round(rms, 2)})
+            print(f"{'+'.join(obs)} {name:25s} x={p[0]:+.3f} y={p[1]:.3f} z={abs(p[2]):.3f}  rms {rms:.1f} px")
+        for name, ((va, pa), (vb, pb)) in tv.get("curves", {}).items():
+            for k, (p, sens) in enumerate(two_view_curve(cams, va, pa, vb, pb, n=tv.get("n", 7))):
+                if sens < 1.0:
+                    continue        # promień prawie styczny do krzywej na drugim zdjęciu: punkt niepewny
+                res["points"].append({"view": f"{va}+{vb}", "name": f"{name}#{k}", "xyz": np.round([p[0], p[1], abs(p[2])], 4).tolist(), "rms_px": 0.0})
+                print(f"{va}+{vb} {name+'#'+str(k):25s} x={p[0]:+.3f} y={p[1]:.3f} z={abs(p[2]):.3f}  ({sens:.1f} px/cm)")
     for view, items in spec.items():
-        if view in ("note", "two_view"):
+        if view == "note" or view.startswith("two_view"):
             continue
         cam = cams[view]; x0 = [2.0 if items.get("end") == "front" else -2.0, 0.7, 0.4]
         for name, (a, b) in items.get("pairs", {}).items():

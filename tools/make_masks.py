@@ -13,8 +13,12 @@ for v, name in FILES.items():
     m = (raw > 127).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     m = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
-    ff = m.copy(); h, w = m.shape
-    cv2.floodFill(ff, np.zeros((h + 2, w + 2), np.uint8), (0, 0), 2)
-    m = np.where(ff == 2, 0, 255).astype(np.uint8)
+    # otwory: składowe tła, które nie dotykają krawędzi kadru (auto może sięgać obu boków zdjęcia)
+    k, bg, sb, _ = cv2.connectedComponentsWithStats(1 - m, 4); h, w = m.shape
+    for i in range(1, k):
+        x, y, bw, bh = sb[i, :4]
+        if x > 0 and y > 0 and x + bw < w and y + bh < h:
+            m[bg == i] = 1
+    m = (m * 255).astype(np.uint8)
     cv2.imwrite(str(PHOTOS / f"{name}_mask.png"), m)
     print(v, name, m.shape, "pokrycie", round(float((m > 0).mean()), 3))

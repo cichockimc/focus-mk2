@@ -4,7 +4,8 @@
   "B": "szaroniebieski, wzorzec",
   "A": "ciemnoszary",
   "F": "czarny na stalowych obręczach",
-  "E": "ECOnetic, auto wystawowe: tylko punkty nadwozia"
+  "E": "ECOnetic, auto wystawowe: tylko punkty nadwozia",
+  "G": "ciemnoszary, zdjęcia z boku, przodu i tyłu z carsized.com (tylko pomiar, zdjęcia nie są publikowane)"
  },
  "views": {
   "BF": {
@@ -51,6 +52,33 @@
    ],
    "car": "E",
    "source": "https://commons.wikimedia.org/wiki/File:Ford_Focus_facelift_ECOnetic_(rear).jpg"
+  },
+  "GS": {
+   "file": "cs_side.png",
+   "size": [
+    1330,
+    712
+   ],
+   "car": "G",
+   "source": "https://www.carsized.com/en/cars/ford-focus-2008-5-door-hatchback/"
+  },
+  "GF": {
+   "file": "cs_front.png",
+   "size": [
+    615,
+    780
+   ],
+   "car": "G",
+   "source": "https://www.carsized.com/en/cars/ford-focus-2008-5-door-hatchback/front/"
+  },
+  "GR": {
+   "file": "cs_rear.png",
+   "size": [
+    614,
+    780
+   ],
+   "car": "G",
+   "source": "https://www.carsized.com/en/cars/ford-focus-2008-5-door-hatchback/rear/"
   }
  },
  "points": {
@@ -65,6 +93,10 @@
     "FR": [
      214,
      687
+    ],
+    "GS": [
+     227,
+     602
     ]
    },
    "obs_R": {
@@ -89,6 +121,10 @@
     "FR": [
      1238,
      955
+    ],
+    "GS": [
+     1107,
+     600
     ]
    },
    "obs_R": {
@@ -169,6 +205,10 @@
     "FR": [
      617,
      483
+    ],
+    "GS": [
+     672,
+     422
     ]
    },
    "obs_R": {
@@ -197,6 +237,10 @@
     "FR": [
      1042,
      525
+    ],
+    "GS": [
+     990,
+     412
     ]
    },
    "obs_R": {
@@ -225,6 +269,10 @@
     "AF": [
      1607,
      933
+    ],
+    "GF": [
+     305,
+     538
     ]
    }
   },
@@ -243,6 +291,10 @@
     "AF": [
      1195,
      888
+    ],
+    "GF": [
+     150,
+     516
     ]
    },
    "obs_L": {
@@ -253,6 +305,10 @@
     "AF": [
      1905,
      828
+    ],
+    "GF": [
+     462,
+     516
     ]
    }
   },
@@ -469,6 +525,14 @@
     "AF": [
      938,
      168
+    ],
+    "GS": [
+     585,
+     235
+    ],
+    "GF": [
+     305,
+     270
     ]
    }
   },
@@ -491,6 +555,10 @@
     "ER": [
      1022,
      843
+    ],
+    "GR": [
+     306,
+     436
     ]
    }
   },
@@ -568,12 +636,20 @@
     "FR": [
      1705,
      455
+    ],
+    "GR": [
+     67,
+     384
     ]
    },
    "obs_R": {
     "AR": [
      680,
      398
+    ],
+    "GR": [
+     548,
+     384
     ]
    }
   },
@@ -610,6 +686,10 @@
     "FR": [
      1808,
      912
+    ],
+    "GR": [
+     90,
+     608
     ]
    },
    "obs_R": {
@@ -620,6 +700,10 @@
     "ER": [
      1763,
      1430
+    ],
+    "GR": [
+     525,
+     608
     ]
    }
   },
@@ -658,6 +742,10 @@
     "FR": [
      1382,
      362
+    ],
+    "GS": [
+     1143,
+     322
     ]
    },
    "obs_R": {

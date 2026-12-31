@@ -13,7 +13,9 @@ class Skin:
     def __init__(self, body, nx=300, nv=12):
         self.body = body
         self.xs = body.stations(nx)
-        self.vs = np.linspace(0, 5, 5 * nv + 1)
+        # v gęściej między linią barku a największą szerokością: w czole tylnym ten odcinek obejmuje całą wysokość klapy
+        # i zderzaka, a rzadkie linie siatki dawały pofalowane odblaski na półce zderzaka
+        self.vs = np.unique(np.round(np.concatenate([np.linspace(0, 5, 5 * nv + 1), np.linspace(2, 3, 3 * nv + 1)]), 9))
         self._X = np.linspace(body.u_min + 0.002, body.u_max - 0.002, 1100 + 150 * len(body.caps))
         self._V = np.linspace(0, 5, 301)
         self._XG, self._VG = np.meshgrid(self._X, self._V, indexing="ij")
