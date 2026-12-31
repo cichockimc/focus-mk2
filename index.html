@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ford Focus II 5d (2007), model 3D</title>
+<title>Ford Focus II 5d po liftingu (2009), model 3D</title>
 <link rel="icon" href="data:,">
 <style>
   html, body { margin: 0; height: 100%; background: #c9ccd0; font: 15px/1.4 system-ui, sans-serif; color: #1c1f23; }
@@ -22,8 +22,8 @@
 </head>
 <body>
 <header>
-  <h1>Ford Focus II 5d, 2007, przed liftem</h1>
-  <p>Kształt zmierzony na zdjęciach, wymiary z dokumentacji. <a href="https://github.com/cichockimc/focus-mk2#readme">Opis, źródła i różnice</a></p>
+  <h1>Ford Focus II 5d, 2009, po liftingu</h1>
+  <p>Kształt zmierzony na zdjęciach, wymiary z dokumentacji. <a href="https://github.com/cichockimc/focus-mk2#readme">Opis, źródła i różnice</a> · <a href="compare_heldout.jpg">zdjęcie kontrolne obok renderu</a></p>
 </header>
 <div id="msg">Wczytuję model…</div>
 <nav>
@@ -69,7 +69,7 @@ function show(name) {
   camera.position.set(v[3] + (v[0] - v[3]) * k, v[4] + (v[1] - v[4]) * k, v[5] + (v[2] - v[5]) * k); controls.update()
 }
 document.querySelectorAll('button[data-view]').forEach(b => b.addEventListener('click', () => show(b.dataset.view)))
-show('front')
+show(views[new URLSearchParams(location.search).get('view')] ? new URLSearchParams(location.search).get('view') : 'front')   // np. ?view=rear
 
 new GLTFLoader().load('focus.glb', gltf => {
   scene.add(gltf.scene)
