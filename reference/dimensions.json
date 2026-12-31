@@ -1,0 +1,21 @@
+{
+ "note": "Wymiary Forda Focusa II 5d (DA3) przed liftem z niezależnych źródeł. Wartości w mm.",
+ "values": {
+  "length":         {"mm": 4342, "sources": ["astra-ch", "ford-td-2005", "samar"]},
+  "width":          {"mm": 1840, "sources": ["astra-ch", "ford-td-2005", "samar"]},
+  "width_mirrors":  {"mm": 1991, "sources": ["ford-td-2005", "samar"]},
+  "wheelbase":      {"mm": 2640, "sources": ["astra-ch", "ford-td-2005", "samar"]},
+  "track_front":    {"mm": 1535, "sources": ["ford-td-2005", "autocentrum"]},
+  "track_rear":     {"mm": 1531, "sources": ["ford-td-2005", "autocentrum"]},
+  "overhang_front": {"mm": 871,  "sources": ["samar"], "note": "Jedno źródło. 871 + 2640 + 833 = 4344, czyli 2 mm więcej niż długość 4342."},
+  "overhang_rear":  {"mm": 833,  "sources": ["samar"]},
+  "height":         {"mm": 1454, "sources": ["astra-ch"], "conflict": {"mm": 1497, "sources": ["ford-td-2005", "samar", "autocentrum"]},
+                     "note": "Źródła podają 1454 (szwajcarska homologacja typu) albo 1497 (dane Forda). Pomiar na zdjęciach rozstrzyga, patrz reference/README.md."}
+ },
+ "sources": {
+  "astra-ch":     {"title": "Szwajcarska homologacja typu 1FH414, FORD Focus 2.0i 16V, DA3 5 portes, e13*70/156-2001/116*0144 z 01.10.2004 (dane ASTRA)", "url": "https://www.rupteur.ch/de/targa/1fh414"},
+  "ford-td-2005": {"title": "Technische Daten Ford Focus, 1.11.2005 (przedruk danych technicznych Forda)", "url": "https://www.fordfan.de/technische-daten/2005/11/01/technische-daten-ford-focus"},
+  "samar":        {"title": "Auto Katalog SAMAR, Ford Focus II C307 Hatchback 5d, cennik do 2.12.2007", "url": "https://autokatalog.pl/ford/focus/ii-c307/dane-techniczne?nadwozie=Hatchback-5d&paliwo=Benzyna&silnik=1.6%20Duratec%20(100KM)&skrzynia=Manualna-5&wersja=Platinium%20X"},
+  "autocentrum":  {"title": "AutoCentrum.pl, Ford Focus II Hatchback 5d 1.6 Duratec, dane techniczne", "url": "https://www.autocentrum.pl/dane-techniczne/ford/focus/ii/hatchback-5d/silnik-benzynowy-1.6-duratec-100km-2005-2011/"}
+ }
+}
