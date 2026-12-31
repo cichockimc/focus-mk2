@@ -79,7 +79,9 @@ class View:
         cv2.imwrite(str(path), im)
 
 
-def default_views(photos="/home/claude/focus-work/photos", out="out", names="ABCD"):
+def default_views(photos=None, out="out", names="ABCD"):
+    import os
+    photos = photos or os.environ.get("FOCUS_PHOTOS", "local/photos")
     files = {"A": "blau_front", "B": "blau_front1", "C": "blau_rear", "D": "blau_rear1"}
     return [View(n, f"{out}/camera_{n}.json", f"{photos}/{files[n]}_mask.png", f"{photos}/{files[n]}.png") for n in names]
 

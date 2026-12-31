@@ -3,7 +3,8 @@ import json, sys
 import cv2
 import numpy as np
 
-PHOTOS = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/focus-work/photos"
+import os
+PHOTOS = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("FOCUS_PHOTOS", "local/photos")
 lm = json.load(open("reference/landmarks.json"))
 out = {}
 dbg = []

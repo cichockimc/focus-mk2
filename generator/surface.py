@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
-X_FRONT, X_REAR = 2.191, -2.153
+X_FRONT, X_REAR = 2.190, -2.152   # zwisy 870 / 832 mm, razem z rozstawem osi 2640 daje 4342 mm
 FEATURES = ("ytop", "ybot", "w", "yw", "yb", "zb", "yr", "zr", "ys", "zsr")
 
 
@@ -51,7 +51,7 @@ class Body:
         unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
         ez = np.zeros(K.shape[:-2] + (2,)); ez[..., 0] = 1
         ey = np.zeros_like(ez); ey[..., 1] = 1
-        D = [ez * t["top"], unit(K[..., 2, :] - K[..., 0, :]) * t["rail"], unit(K[..., 3, :] - K[..., 1, :]) * t["belt"],
+        D = [ez * t["top"], unit(K[..., 2, :] - K[..., 0, :]) * t["rail"], unit(unit(K[..., 3, :] - K[..., 1, :]) + t.get("shoulder", 0.0) * ez) * t["belt"],
              -ey * t["wmax"], unit(K[..., 5, :] - K[..., 3, :]) * t["sill"], -ez * t["top"]]
         i = np.minimum(v.astype(int), 4)
         s = (v - i)[..., None]
